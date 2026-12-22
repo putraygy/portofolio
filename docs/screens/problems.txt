@@ -1,0 +1,13 @@
+# Visual QA & UI Problems Tracker
+# Format:
+# [OPEN]  <route> | <viewport: desktop/mobile> | <description>
+# [FIXED] <route> | <viewport> | <description> -> <fix summary>
+
+# Example:
+# [OPEN] / | mobile-390 | Submit button overlaps footer on small screens
+[FIXED] / | desktop-1280 | Lanyard bottom ~12% clips below 800px fold at rest -> Pulled desktop camera Z back and derived strap length from visible height so entire card sits inside hero with ~115px bottom margin
+[FIXED] / | desktop-1280 | Strap renders medium slate-grey instead of deep black and "Dewa Putra" text is mirrored -> Deepened strap albedo/twill, lowered sheen/env intensity, and flipped strap UV V-axis (1 - s) so "(D) Dewa Putra" reads unmirrored on matte black fabric
+[FIXED] / | mobile-390 | Strap cuts off sharply under navbar border at y=72 with excessive gap above H1 -> Removed mobile hero top padding so strap runs seamlessly behind floating navbar pill and tightened card-to-H1 spacing so CTAs fit above the 844px fold
+[FIXED] /#About | mobile-390 | Fixed mobile navbar pill slightly touched top edge of "About Me" heading when scrolled to #About top (y=0) -> increased .about-root-section padding-top to clamp(88px, 9vw, 108px)
+[FIXED] /#Portofolio | desktop-1280 | Featured single-project card image overflowed into right details column because aspect-ratio + height:100% expanded width past grid track -> cleared aspect-ratio on desktop, added min-width:0, min-height:320px, and absolutely positioned img inside .project-card-media
+[FIXED] /#About | mobile-390 | Portrait photo disappears/flickers while scrolling up/down on iOS WebKit -> clamped --reveal-r >= 1px, filtered non-mouse pointer events, removed redundant .about-portrait-silhouette-clip mask wrapper, scoped radial masks out of idle, disabled child masks/filter/rim/idleSpiderPeek on mobile/touch for pure opacity crossfade, added ScrollTrigger ignoreMobileResize, and aligned .about-portrait-col entry trigger to top 88%

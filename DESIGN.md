@@ -1,0 +1,112 @@
+# DESIGN.md — Dark Interactive Portfolio Design System
+
+Referensi arsitektur & visual utama: `https://www.alfari.my.id/` (diadaptasi menjadi kode modular dengan data **Dewa Putu Putra Adnyana**).
+
+## 1. Color Palette (`src/styles/tokens.css`)
+Token di bawah dirujuk langsung dari audit `https://www.alfari.my.id/` (dark-only, tanpa light toggle):
+
+- **Base & Canvas**:
+  - `--col-topo-bg: #010205` (fill dasar canvas kontur isobar)
+  - `--col-bg: #030711` (background utama dokumen)
+  - `--col-page: #07080c` (kanvas halaman)
+  - `--col-bg2: #07071a` (background sekunder)
+  - `--col-preloader: #02050b` (overlay preloader)
+  - `--col-footer: rgba(4, 6, 16, 0.92)` (`#040610` footer)
+- **Surfaces**:
+  - `--col-surface: #0d121d`, `--col-surface-solid: #0d121d` (kartu utama / project / tech)
+  - `--col-surface-deep: #070a11` (ujung gelap gradasi neutral kartu & panel komentar)
+  - `--col-surface-elevated: #121b2c` (ujung terang kartu experience, spotify, panel kontak)
+  - `--col-surface-panel: #0c1320` (ujung gelap kartu experience & panel kontak)
+  - `--col-surface-subtle: #080c18` (input fokus, embed wrap, item sekunder)
+  - `--col-surface-nav: rgba(10, 14, 26, 0.72)` (floating navbar frosted capsule)
+  - `--col-surface-tabbar: rgba(10, 15, 32, 0.86)` (portfolio tab bar)
+  - `--col-surface-input: rgba(255, 255, 255, 0.045)` (field input & item komentar)
+  - `--col-surface-ghost: rgba(255, 255, 255, 0.05)` (tombol sekunder & social tile)
+- **Accents**:
+  - `--col-blue-btn: #1d4ed8` (primary CTA rest)
+  - `--col-blue: #2c67ed` (primary accent / CTA hover / active tab)
+  - `--col-blue-accent: #3478ff` (sapaan About & judul panel Contact)
+  - `--col-blue-light: #3c84f6`
+  - `--col-blue-soft: #60a5fa` (judul kolom footer)
+  - `--col-blue-ice: #93c5fd` (teks typewriter, periode experience, ikon sosmed hero)
+  - `--col-sky: #38bdf8`, `--col-indigo: #818cf8`, `--col-teal: #10b981`, `--col-pink: #ec4899`
+- **Text**:
+  - `--col-white: #f0f0ff`, `--col-text: #f1f5f9`
+  - `--col-muted: #b8bfd3` (paragraf About & body sekunder)
+  - `--col-subtle: #94a3b8` (deskripsi hero, label halus, nav inactive)
+  - `--col-faint: #64748b` (copyright footer)
+- **Borders & Shadows**:
+  - `--col-border: rgba(255, 255, 255, 0.08)` (`#ffffff14`)
+  - `--col-border-card: rgba(255, 255, 255, 0.10)` (`#ffffff1a`)
+  - `--col-border-strong: rgba(255, 255, 255, 0.14)`
+  - `--col-border-hover: rgba(59, 130, 246, 0.45)`
+  - `--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.32)`
+  - `--shadow-inset-top: inset 0 1px rgba(255, 255, 255, 0.08)`
+- **Contour Lines**:
+  - `--col-topo-line: #47435c` (desktop `>767px`)
+  - `--col-topo-line-mobile: #615d71` (mobile `<=767px`)
+- **Text Selection**: `rgba(44, 103, 237, 0.4)` (`#2c67ed66`)
+
+## 2. Typography & Scale
+Referensi memakai `Inter` (300–700), `Space Grotesk` (500–700), `JetBrains Mono` (400–700), dan `Verdana` pada `.section-display-title`. Proyek ini tetap memakai:
+- **Display**: `--font-display: "Space Grotesk", "Inter", system-ui, sans-serif`
+- **Body**: `--font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+- **Monospace**: `--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`
+- **Lanyard Artwork**: `Oswald` (`600;700`, tetap dimuat di `index.html` untuk tekstur kartu 3D)
+
+Skala:
+- **Hero H1 (`.hero-title`)**: `clamp(2.85rem, 5.6vw, 4.85rem)`, weight `600`, line-height `1.04`, letter-spacing `-0.03em`
+- **Hero Typewriter (`.hero-typewriter`)**: `clamp(1.15rem, 2vw, 1.45rem)`, weight `500`, color `--col-blue-ice`
+- **Section Heading (`.section-display-title`)**: `clamp(2.4rem, 4.6vw, 3.85rem)`, weight `600`, line-height `1.06`, letter-spacing `-0.025em`
+- **About Name Stack (`.about-name-stack`)**: `clamp(2.6rem, 4.3vw, 4.15rem)`, weight `600`, line-height `0.98`, letter-spacing `-0.035em`
+- **Body**: `clamp(1rem, 1.35vw, 1.125rem)` (hero), `clamp(1rem, 1.15vw, 1.08rem)` (about), line-height `1.72`
+- **Weight discipline (`unslop-ui` U19)**: Bobot UI/heading dibatasi di `500`–`600` (menghindari bobot `800` dari referensi); hirarki bertumpu pada ukuran dan kontras.
+
+## 3. Borders, Radii, Spacing & Layout
+- **Radii**: `--radius-xs: 8px`, `--radius-sm: 10px`, `--radius-md: 12px`, `--radius-lg: 16px`, `--radius-xl: 18px`, `--radius-2xl: 24px`, `--radius-pill: 999px`
+- **Containers**: `--container-max: 1400px`, `--hero-max: 1420px`
+- **Side padding**: `clamp(20px, 3vw, 40px)`
+- **Section vertical rhythm**: `clamp(72px, 6.5vw, 96px)` dengan pemisah hairline `1px` (`--col-border`), sedangkan Hero & About memakai `min-height: 100svh` di desktop.
+- **Spacing scale**: 4px / 8px steps (`--space-1`..`--space-16`, `2/6/10/14px` di dalam kontrol)
+- **Responsive breakpoints**: `1200px`, `1100px`, `900px`, `767px`, `600px`, `480px`
+
+## 4. Topographic Contour Background Pattern (`TopographicBg.tsx`)
+Referensi `alfari.my.id` merender garis kontur isobar secara prosedural (bukan SVG/CSS image) pada `<canvas>` `position: fixed; inset: 0; pointer-events: none;`:
+- **Algoritma**: Marching Squares di atas grid `Float32Array` (`cellSize`: `12px` desktop, `16px` mobile).
+- **Noise field**: 3D seeded quintic smoothstep value noise (`sampleTopoField` di `src/utils/motionHelpers.ts`, `seed = 7`), 2 oktaf yang berubah bentuk (morphing) sepanjang sumbu `z` dengan drift lateral sangat halus:
+  - `valueNoise3d(x * 0.0032 + z * 0.04, y * 0.0032 - z * 0.025, z) * 0.72`
+  - `+ valueNoise3d(x * 0.0068 - z * 0.03, y * 0.0068 + 40, z * 1.45 + 17) * 0.28`
+- **Hierarki garis (`16` divisi, level `1..15`)**:
+  - Major (`level % 5 === 0`): `globalAlpha: 0.30`, `lineWidth: 1`
+  - Minor: `globalAlpha: 0.18`, `lineWidth: 0.7`
+  - `lineCap: 'round'`, warna stroke `#47435c` (desktop) / `#615d71` (mobile), canvas fill `#010205`.
+- **Performa & aksesibilitas**: Morphing halus frame-rate-independent (`Z_SPEED = 0.12`, delta dihitung dari `lastDrawTs` dengan throttle ~30fps / `32ms`), scroll parallax vertikal halus (`0.18x`) pada desktop (`>767px`) via `computeTopoParallaxOffset`, berhenti saat tab tersembunyi, dan frame statis tunggal tanpa parallax saat `prefers-reduced-motion: reduce` atau mobile (`<=767px`).
+
+## 5. Visual Surface & `unslop-ui` Restraint
+- **Optical Liquid Glass Chrome (`LiquidGlass.tsx`)**: Khusus floating `Navbar` pill (desktop & mobile bar), memakai peta refraksi SDF kapsul + SVG `backdrop-filter: url(#...)` dengan dispersi kromatik RGB (`feDisplacementMap` + `feColorMatrix` + `feBlend mode="screen"`) di browser Chromium dan rim specular netral. Firefox/Safari serta dropdown menu mobile (`variant="panel"`) otomatis memakai fallback frosted (`backdrop-filter: blur(16px) saturate(1.35)`). Backdrop lightbox tetap memakai `blur(6px)`. Kartu menggunakan tone shift neutral satu hue gelap (`#121b2c` -> `#0c1320` atau `#0d121d` -> `#070a11`) dengan border `1px` dan `inset 0 1px` hairline atas.
+- **Yang sengaja dihilangkan dari referensi (`unslop-ui`)**:
+  - Multi-hue gradient text (`bg-clip-text`) pada H1 & nama About (U17).
+  - Colored `box-shadow` glow pada tombol, active tab, dan input fokus (U17).
+  - Ambient blurred color blobs di belakang potret About & rainbow conic border glow pada kartu Tech Stack (U17).
+  - Label eyebrow uppercase seperti `FIND ME` (U1), ikon dekoratif di dalam tombol teks CTA / feedback banner (U11), dan panah `→` pada tombol internal (U21).
+- **Komponen interaktif yang dipertahankan penuh**:
+  - **3D Interactive Lanyard (`Lanyard3D.tsx` + `lanyardPhysics.ts`)**: Kartu PTR, fisika pendulum, klik-untuk-flip 180°, tekstur `Oswald` + `profile-nobg.png`.
+  - **Interactive Archive Folders (`GlassFolder.tsx`)**: Folder matte slate menuju tab `#Portofolio`.
+  - **Interactive Cutout Portrait (`AboutSection.tsx`)**: 3-kolom editorial dengan dual reveal `profile-nobg.png` -> `ironman-suit.png` (hover crosshair + scroll).
+  - **Spotify Section (`SpotifySection.tsx`)**: Playlist asli dengan IFrame API & custom seek bar.
+
+## 6. Motion & Audio
+- Smooth scroll via **Lenis** synced with **GSAP + ScrollTrigger**.
+- Motion tokens (`src/styles/tokens.css`): `--ease-out`, `--ease-snappy` (`cubic-bezier(0.16, 1, 0.3, 1)`), `--ease-spring` (`cubic-bezier(0.22, 1, 0.36, 1)`), `--ease-folder` (`cubic-bezier(0.2, 0.8, 0.2, 1)`), dan `--ease-curtain` (`cubic-bezier(0.83, 0, 0.17, 1)`).
+- **Preloader Curtain (`Preloader.tsx`)**: Entrance `welcomeLoaderIn`, progress bar GPU `scaleX`, dan upward curtain sweep `700ms var(--ease-curtain)` yang tersinkronisasi dengan Hero reveal (`heroReady`).
+- **ScrollTrigger Choreography (`HomePage.tsx`, `PortfolioSection.tsx`, `ProjectDetailPage.tsx`)**: Reveal satu arah (`once: true`, `clearProps: 'transform,opacity'`) pada `#About`, `.experience-section`, `.spotify-section`, `#Portofolio`, `#Contact`, serta halaman detail `/project/:slug`. `.about-portrait-stage` tetap tidak di-tween agar interaksi M1 tetap akurat; animasi `idleSpiderPeek` hanya aktif saat in-view & mode `idle`. Switch tab Portfolio memanggil `ScrollTrigger.refresh()`.
+- **3D GlassFolder (`GlassFolder.tsx` + `effects.css`)**: One-shot scroll-in assembly (`data-entered="true"`), pointer 3D tilt + radial specular highlight, spring front-pocket hinge, dan fan-out preview sheets.
+- **Cursor Border Glow & Micro-Interactions**: `.border-glow-card::before` (via `useCursorGlow.ts`) pada `.exp-row`, `.project-card`, `.tech-tile`, dan `.detail-tech-chip`. Bottom-up fill wipe pada tombol utama/sekunder & aksi proyek, sliding spring pill pada Navbar & Portfolio tabs, card hover lift & diagonal shine sweep (`portfolioProjectShine`), modal lightbox enter + close spin, horizontal wipe pada contact social cards, dan `heartPop` pada tombol like komentar.
+- **Micro-Parallax Desktop (`M3d`)**: Khusus viewport `>=768px` dan `prefers-reduced-motion: no-preference` — kontur `TopographicBg` bergeser `0.18x` `window.scrollY`, Hero memisahkan kedalaman `.hero-content` (`y: 0 -> 36`) dan `.hero-lanyard-stage` (`y: 0 -> -44`, hanya ke atas agar tali tetap menempel di tepi atas), serta gambar kartu proyek (`.project-card-media img`) memakai properti individual `scale: 1.1` dan `translate: 0 var(--media-parallax-y, 0%)` (`-3.5% -> 3.5%`). `.about-portrait-stage` tetap tidak tersentuh agar interaksi reveal M1 akurat.
+- **Reduced Motion**: Seluruh animasi, ScrollTrigger reveal, scroll parallax, cursor glow, 3D tilt, dan `idleSpiderPeek` dinonaktifkan saat `prefers-reduced-motion: reduce`.
+- Procedural **Web Audio API** SFX dengan toggle mute di Navbar.
+
+## 7. Architecture Rules
+- Semantic BEM-style CSS (tanpa Tailwind).
+- Seluruh konten personal/portofolio terpusat di `src/data/*.ts`.
+- Seluruh persistensi (contact form, guestbook, likes, avatar) melalui `src/services/storageService.ts`.

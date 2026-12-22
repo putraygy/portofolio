@@ -1,0 +1,182 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { LiquidGlass } from './LiquidGlass';
+import { profile } from '../data/profile';
+import { useSoundFx } from '../hooks/useSoundFx';
+
+const NAV_ITEMS = [
+  { id: 'Home', label: 'Home' },
+  { id: 'About', label: 'About' },
+  { id: 'Portofolio', label: 'Portfolio' },
+  { id: 'Contact', label: 'Contact' },
+] as const;
+
+interface NavbarProps {
+  onNavigateSection: (sectionId: string) => void;
+  isDetailPage: boolean;
+}
+
+export function Navbar({ onNavigateSection, isDetailPage }: NavbarProps) {
+  const { muted, toggleMute, playClick, playHover } = useSoundFx();
+  const [activeId, setActiveId] = useState<string>('Home');
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const linkRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; opacity: number }>({
+    left: 0,
+    width: 0,
+    opacity: 0,
+  });
+
+  // Scroll spy for active section pill
+  useEffect(() => {
+    if (isDetailPage) {
+      setActiveId('Portofolio');
+      return;
+    }
+
+    const handleScroll = () => {
+      const marker = window.scrollY + window.innerHeight * 0.34;
+      let current: string = 'Home';
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (el && el.offsetTop <= marker) {
+          current = item.id;
+        }
+      }
+      setActiveId(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isDetailPage]);
+
+  // Measure sliding pill position
+  useLayoutEffect(() => {
+    const updatePill = () => {
+      const target = linkRefs.current[activeId];
+      if (!target) {
+        setPillStyle((prev) => ({ ...prev, opacity: 0 }));
+        return;
+      }
+      setPillStyle({
+        left: target.offsetLeft,
+        width: target.offsetWidth,
+        opacity: 1,
+      });
+    };
+
+    updatePill();
+    window.addEventListener('resize', updatePill);
+    return () => window.removeEventListener('resize', updatePill);
+  }, [activeId]);
+
+  const handleNavClick = (sectionId: string) => {
+    playClick();
+    setMobileOpen(false);
+    setActiveId(sectionId);
+    onNavigateSection(sectionId);
+  };
+
+  return (
+    <header className="navbar-root">
+      {/* Desktop Floating Pill */}
+      <LiquidGlass className="navbar-container">
+        <nav className="navbar-desktop-links" aria-label="Navigasi utama">
+          <span
+            className="navbar-active-pill"
+            aria-hidden="true"
+            style={{
+              transform: `translateX(${pillStyle.left}px)`,
+              width: `${pillStyle.width}px`,
+              opacity: pillStyle.opacity,
+            }}
+          />
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              ref={(el) => {
+                linkRefs.current[item.id] = el;
+              }}
+              type="button"
+              className={`navbar-link ${activeId === item.id ? 'is-active' : ''}`}
+              onMouseEnter={playHover}
+              onClick={() => handleNavClick(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <span className="navbar-divider" aria-hidden="true" />
+
+        <button
+          type="button"
+          className={`navbar-icon-btn ${muted ? 'is-muted' : ''}`}
+          onClick={toggleMute}
+          aria-label={muted ? 'Aktifkan suara' : 'Matikan suara'}
+          title={muted ? 'Aktifkan suara' : 'Matikan suara'}
+        >
+          {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+        </button>
+      </LiquidGlass>
+
+      {/* Mobile Full-Width Pill */}
+      <LiquidGlass className="navbar-mobile-bar">
+        <button
+          type="button"
+          className="navbar-brand"
+          onClick={() => handleNavClick('Home')}
+        >
+          {profile.brandShort}
+          <span className="navbar-brand-dot">.</span>
+        </button>
+
+        <div className="navbar-mobile-actions">
+          <button
+            type="button"
+            className={`navbar-icon-btn ${muted ? 'is-muted' : ''}`}
+            onClick={toggleMute}
+            aria-label={muted ? 'Aktifkan suara' : 'Matikan suara'}
+          >
+            {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          </button>
+          <button
+            type="button"
+            className="navbar-icon-btn"
+            onClick={() => {
+              playClick();
+              setMobileOpen((prev) => !prev);
+            }}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </LiquidGlass>
+
+      {/* Mobile Dropdown Menu */}
+      <LiquidGlass variant="panel" className={`navbar-mobile-menu ${mobileOpen ? 'is-open' : ''}`}>
+        {NAV_ITEMS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`navbar-mobile-link ${activeId === item.id ? 'is-active' : ''}`}
+            onClick={() => handleNavClick(item.id)}
+          >
+            <span>{item.label}</span>
+          </button>
+        ))}
+        <button
+          type="button"
+          className="btn-primary navbar-mobile-cta"
+          onClick={() => handleNavClick('Contact')}
+        >
+          Hubungi Saya
+        </button>
+      </LiquidGlass>
+    </header>
+  );
+}

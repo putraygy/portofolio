@@ -1,0 +1,103 @@
+export type TechIconKey =
+  | 'linux'
+  | 'kali'
+  | 'dns-web'
+  | 'ssl'
+  | 'packet-tracer'
+  | 'wireshark'
+  | 'mininet'
+  | 'python'
+  | 'react'
+  | 'typescript'
+  | 'git'
+  | 'github';
+
+export interface ProjectItem {
+  slug: string;
+  title: string;
+  category: string;
+  year: string;
+  shortSummary: string;
+  fullDescription: string;
+  features: string[];
+  techStack: TechIconKey[];
+  image: string;
+  liveUrl: string;
+  repoUrl: string;
+}
+
+export interface CertificateItem {
+  id: string;
+  title: string;
+  issuer: string;
+  year?: string;
+  credentialId?: string;
+  image: string;
+}
+
+export interface AchievementItem {
+  id: string;
+  title: string;
+  event: string;
+  rank: string;
+  year: string;
+  description: string;
+  image: string;
+}
+
+export interface TechStackItem {
+  key: TechIconKey;
+  name: string;
+  category: string;
+  color: string;
+}
+
+export const projects: ProjectItem[] = [
+  {
+    slug: 'ud-surya-grafika-company-profile',
+    title: 'UD. Surya Grafika: Company Profile Website',
+    category: 'Web Development',
+    year: '2025',
+    shortSummary:
+      'Website company profile statis untuk percetakan offset, riso, fotocopy warna, dan sablon di Kaliuntu, Singaraja dengan katalog layanan, jam operasional, dan kontak WhatsApp langsung.',
+    fullDescription:
+      'Membangun dan men-deploy website company profile statis untuk UD. Surya Grafika di Netlify. Situs ini menyajikan layanan percetakan offset, riso, fotocopy warna, dan sablon di Kaliuntu, Singaraja lengkap dengan alamat, jam operasional, daftar layanan & produk, serta tombol chat WhatsApp langsung dalam tata letak responsif yang ringan.',
+    features: [
+      'Profil usaha dengan informasi layanan utama, alamat Kaliuntu, dan jam operasional (Senin–Sabtu, 08.00–16.30 WITA).',
+      'Katalog terstruktur untuk daftar layanan dan produk percetakan serta sablon.',
+      'Tombol akses cepat ke chat WhatsApp langsung dari hero, navbar, dan tombol mengambang.',
+      'Tata letak responsif dan ringan yang di-deploy secara statis di Netlify.',
+    ],
+    techStack: ['react', 'typescript', 'git', 'github'],
+    image: '/assets/project-surya-grafika.png',
+    liveUrl: 'https://suryagrafika.netlify.app/',
+    repoUrl: '#',
+  },
+];
+
+export const certificates: CertificateItem[] = [];
+
+export const achievements: AchievementItem[] = [];
+
+export const techStack: TechStackItem[] = [
+  { key: 'linux', name: 'Linux (Ubuntu)', category: 'OS / Server', color: '#e95420' },
+  { key: 'kali', name: 'Kali Linux', category: 'Cybersecurity', color: '#38bdf8' },
+  { key: 'dns-web', name: 'Web Server & DNS', category: 'Infrastructure', color: '#10b981' },
+  { key: 'ssl', name: 'SSL/TLS', category: 'Security', color: '#22c55e' },
+  { key: 'packet-tracer', name: 'Cisco Packet Tracer', category: 'Networking', color: '#049fd9' },
+  { key: 'wireshark', name: 'Wireshark', category: 'Packet Analysis', color: '#60a5fa' },
+  { key: 'mininet', name: 'Mininet', category: 'SDN Emulation', color: '#818cf8' },
+  { key: 'python', name: 'Python', category: 'Scripting', color: '#3776ab' },
+  { key: 'react', name: 'React', category: 'Frontend', color: '#61dafb' },
+  { key: 'typescript', name: 'TypeScript', category: 'Language', color: '#3178c6' },
+  { key: 'git', name: 'Git', category: 'VCS', color: '#f05032' },
+  { key: 'github', name: 'GitHub', category: 'Platform', color: '#f0f0ff' },
+];
+
+export const techMap: Record<TechIconKey, TechStackItem> = techStack.reduce(
+  (acc, item) => {
+    acc[item.key] = item;
+    return acc;
+  },
+  {} as Record<TechIconKey, TechStackItem>
+);
