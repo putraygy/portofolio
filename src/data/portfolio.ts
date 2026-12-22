@@ -75,7 +75,32 @@ export const projects: ProjectItem[] = [
   },
 ];
 
-export const certificates: CertificateItem[] = [];
+export const certificates: CertificateItem[] = [
+  {
+    id: 'cert-huawei-overview-of-ai',
+    title: 'Overview of AI',
+    issuer: 'Huawei ICT Academy',
+    year: '2026',
+    credentialId: 'ICT20261116114697',
+    image: '/assets/certificates/huawei-overview-of-ai.jpg',
+  },
+  {
+    id: 'cert-cisco-ccna-itn',
+    title: 'CCNA: Introduction to Networks',
+    issuer: 'Cisco Networking Academy',
+    year: '2026',
+    credentialId: 'a01a40e9-c2c5-41e0-b060-665188eaf0f8',
+    image: '/assets/certificates/cisco-ccna-itn.jpg',
+  },
+  {
+    id: 'cert-mikrotik-mtcna',
+    title: 'MikroTik Certified Network Associate (MTCNA)',
+    issuer: 'MikroTik',
+    year: '2023',
+    credentialId: '2312NA0274',
+    image: '/assets/certificates/mikrotik-mtcna.jpg',
+  },
+];
 
 export const achievements: AchievementItem[] = [];
 
