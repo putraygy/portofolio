@@ -93,8 +93,10 @@ Referensi `alfari.my.id` merender garis kontur isobar secara prosedural (bukan S
   - **3D Interactive Lanyard (`Lanyard3D.tsx` + `lanyardPhysics.ts`)**: Kartu PTR, fisika pendulum, klik-untuk-flip 180°, tekstur `Oswald` + `profile-nobg.png`, entrance impulse (`heroReady`), scroll-velocity sway, auto-pause WebGL saat offscreen/tab tersembunyi, SFX flip + haptic, dan hint `Geser atau tap kartu` yang hilang setelah interaksi pertama.
   - **Translucent Archive Folders (`GlassFolder.tsx`)**: 2 folder kaca frosted dark-slate transparan (`Projects`, `Certificates`, tanpa `Awards`) sehingga pratinjau di dalamnya terlihat jelas, dengan mobile scroll-peek (`data-peek`) dan haptic.
   - **Interactive Cutout Portrait (`AboutSection.tsx`)**: 3-kolom editorial dengan dual reveal `profile-nobg.png` -> `ironman-suit.png` (hover crosshair di desktop; tap-to-transform WebKit-safe `tap-on`/`tap-off` + hint `Tap foto` di mobile/touch).
-  - **Portfolio 3-Tab Bar (`PortfolioSection.tsx`)**: `Projects`, `Certificates`, `Tech Stack` (tanpa tab `Achievements`), satu baris dengan indikator geser di desktop maupun mobile `<=600px`.
-  - **Interactive Mini-Terminal (`MiniTerminal.tsx` + `terminalCommands.ts`)**: Dipicu tombol `>_` di Navbar atau `Ctrl+K`/`Cmd+K`; modal tengah di desktop, Bottom Sheet dengan quick-command chips yang dapat di-tap di mobile.
+  - **Portfolio 3-Tab Bar (`PortfolioSection.tsx`)**: `Projects`, `Certificates`, `Tech Stack` (tanpa tab `Achievements`), satu baris dengan indikator geser di desktop maupun mobile `<=600px`. Kartu Tech Stack interaktif (klik/tap membuka `.tech-detail-panel` dengan catatan pemakaian sesuai bahasa `ID`/`EN`).
+  - **Interactive Mini-Terminal (`MiniTerminal.tsx` + `terminalCommands.ts`)**: Dipicu tombol `>_` di Navbar atau `Ctrl+K`/`Cmd+K`; modal tengah di desktop, Bottom Sheet dengan quick-command chips yang dapat di-tap di mobile, lazy-loaded & bilingual (`ID`/`EN`).
+  - **Bilingual Switch (`useLanguage.tsx` + `i18n.ts`)**: Toggle monospace `ID`/`EN` di Navbar (desktop & mobile) yang persisten di `localStorage` dan menyinkronkan `document.documentElement.lang`.
+  - **SEO & Share Preview (`index.html` + `public/`)**: `favicon.svg`, `apple-touch-icon.png` (`180×180`), `og-image.png` (`1200×630`), `robots.txt`, `sitemap.xml`, canonical URL, dan JSON-LD `Person`.
   - **Spotify Section (`SpotifySection.tsx`)**: Playlist asli dengan IFrame API & custom seek bar.
 
 ## 6. Motion & Audio

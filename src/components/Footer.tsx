@@ -1,5 +1,6 @@
 import { ArrowUp } from 'lucide-react';
 import { profile } from '../data/profile';
+import { useLanguage } from '../hooks/useLanguage';
 import { useSoundFx } from '../hooks/useSoundFx';
 
 interface FooterProps {
@@ -8,6 +9,7 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigateSection, onScrollTop }: FooterProps) {
+  const { copy } = useLanguage();
   const { playClick } = useSoundFx();
 
   const handleNav = (id: string) => {
@@ -24,22 +26,25 @@ export function Footer({ onNavigateSection, onScrollTop }: FooterProps) {
               {profile.brandShort}
               <span className="navbar-brand-dot">.</span>
             </div>
-            <p className="footer-brand-desc">
-              Mahasiswa S1 Teknik Telekomunikasi, Telkom University, Bandung.
-            </p>
+            <p className="footer-brand-desc">{copy.footer.desc}</p>
           </div>
 
           <div>
-            <h3 className="footer-col-title">Navigasi</h3>
+            <h3 className="footer-col-title">{copy.footer.navHeading}</h3>
             <ul className="footer-link-list">
-              {['Home', 'About', 'Portofolio', 'Contact'].map((id) => (
-                <li key={id}>
+              {[
+                { id: 'Home', label: copy.nav.home },
+                { id: 'About', label: copy.nav.about },
+                { id: 'Portofolio', label: copy.nav.portfolio },
+                { id: 'Contact', label: copy.nav.contact },
+              ].map((item) => (
+                <li key={item.id}>
                   <button
                     type="button"
                     className="footer-link"
-                    onClick={() => handleNav(id)}
+                    onClick={() => handleNav(item.id)}
                   >
-                    {id === 'Portofolio' ? 'Portfolio' : id}
+                    {item.label}
                   </button>
                 </li>
               ))}
@@ -47,7 +52,7 @@ export function Footer({ onNavigateSection, onScrollTop }: FooterProps) {
           </div>
 
           <div>
-            <h3 className="footer-col-title">Terhubung</h3>
+            <h3 className="footer-col-title">{copy.footer.connectHeading}</h3>
             <ul className="footer-link-list">
               <li>
                 <a href={`mailto:${profile.email}`} className="footer-link">
@@ -88,7 +93,7 @@ export function Footer({ onNavigateSection, onScrollTop }: FooterProps) {
             }}
           >
             <ArrowUp size={17} />
-            Kembali ke Atas
+            {copy.footer.backToTop}
           </button>
         </div>
       </div>

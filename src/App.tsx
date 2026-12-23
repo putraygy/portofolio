@@ -1,16 +1,22 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Preloader } from './components/Preloader';
 import { TopographicBg } from './components/TopographicBg';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
-import { MiniTerminal } from './components/MiniTerminal';
 import { HomePage } from './pages/HomePage';
-import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import type { PortfolioTabKey } from './sections/ExperienceSection';
+import { LanguageProvider } from './hooks/useLanguage';
 import { SoundProvider } from './hooks/useSoundFx';
 import { useCursorGlow } from './hooks/useCursorGlow';
 import { useLenis } from './hooks/useLenis';
+
+const ProjectDetailPage = lazy(() =>
+  import('./pages/ProjectDetailPage').then((m) => ({ default: m.ProjectDetailPage }))
+);
+const MiniTerminal = lazy(() =>
+  import('./components/MiniTerminal').then((m) => ({ default: m.MiniTerminal }))
+);
 
 function getProjectSlugFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/project\/(.+)$/);
@@ -109,40 +115,48 @@ export default function App() {
   }, [scrollTo]);
 
   return (
-    <SoundProvider>
-      <Preloader onExitStart={handlePreloaderExitStart} />
-      <ScrollProgressBar />
-      <TopographicBg />
+    <LanguageProvider>
+      <SoundProvider>
+        <Preloader onExitStart={handlePreloaderExitStart} />
+        <ScrollProgressBar />
+        <TopographicBg />
 
-      <div className="app-shell">
-        <Navbar
-          onNavigateSection={handleNavigateSection}
-          onOpenTerminal={() => setTerminalOpen(true)}
-          isDetailPage={Boolean(projectSlug)}
-        />
-
-        {projectSlug ? (
-          <ProjectDetailPage slug={projectSlug} onBack={handleBackToPortfolio} />
-        ) : (
-          <HomePage
-            activeTab={activeTab}
-            onChangeTab={setActiveTab}
+        <div className="app-shell">
+          <Navbar
             onNavigateSection={handleNavigateSection}
-            onScrollTop={handleScrollTop}
-            onOpenProject={handleOpenProject}
-            initialHash={pendingHash}
-            heroReady={preloaderLeaving}
+            onOpenTerminal={() => setTerminalOpen(true)}
+            isDetailPage={Boolean(projectSlug)}
           />
-        )}
-      </div>
 
-      <MiniTerminal
-        open={terminalOpen}
-        onClose={() => setTerminalOpen(false)}
-        onNavigateSection={handleNavigateSection}
-        onChangeTab={setActiveTab}
-        onOpenProject={handleOpenProject}
-      />
-    </SoundProvider>
+          {projectSlug ? (
+            <Suspense fallback={null}>
+              <ProjectDetailPage slug={projectSlug} onBack={handleBackToPortfolio} />
+            </Suspense>
+          ) : (
+            <HomePage
+              activeTab={activeTab}
+              onChangeTab={setActiveTab}
+              onNavigateSection={handleNavigateSection}
+              onScrollTop={handleScrollTop}
+              onOpenProject={handleOpenProject}
+              initialHash={pendingHash}
+              heroReady={preloaderLeaving}
+            />
+          )}
+        </div>
+
+        {terminalOpen && (
+          <Suspense fallback={null}>
+            <MiniTerminal
+              open={terminalOpen}
+              onClose={() => setTerminalOpen(false)}
+              onNavigateSection={handleNavigateSection}
+              onChangeTab={setActiveTab}
+              onOpenProject={handleOpenProject}
+            />
+          </Suspense>
+        )}
+      </SoundProvider>
+    </LanguageProvider>
   );
 }

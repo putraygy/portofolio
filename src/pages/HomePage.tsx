@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HeroSection } from '../sections/HeroSection';
@@ -6,8 +6,11 @@ import { AboutSection } from '../sections/AboutSection';
 import { ExperienceSection, type PortfolioTabKey } from '../sections/ExperienceSection';
 import { SpotifySection } from '../sections/SpotifySection';
 import { PortfolioSection } from '../sections/PortfolioSection';
-import { ContactSection } from '../sections/ContactSection';
 import { Footer } from '../components/Footer';
+
+const ContactSection = lazy(() =>
+  import('../sections/ContactSection').then((m) => ({ default: m.ContactSection }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -242,7 +245,15 @@ export function HomePage({
           onChangeTab={onChangeTab}
           onOpenProject={onOpenProject}
         />
-        <ContactSection />
+        <Suspense
+          fallback={
+            <section id="Contact" className="contact-root-section" aria-busy="true">
+              <div className="section-inner" />
+            </section>
+          }
+        >
+          <ContactSection />
+        </Suspense>
       </main>
       <Footer onNavigateSection={onNavigateSection} onScrollTop={onScrollTop} />
     </div>

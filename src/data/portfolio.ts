@@ -50,6 +50,8 @@ export interface TechStackItem {
   name: string;
   category: string;
   color: string;
+  usageId: string;
+  usageEn: string;
 }
 
 export const projects: ProjectItem[] = [
@@ -105,18 +107,102 @@ export const certificates: CertificateItem[] = [
 export const achievements: AchievementItem[] = [];
 
 export const techStack: TechStackItem[] = [
-  { key: 'linux', name: 'Linux (Ubuntu)', category: 'OS / Server', color: '#e95420' },
-  { key: 'kali', name: 'Kali Linux', category: 'Cybersecurity', color: '#38bdf8' },
-  { key: 'dns-web', name: 'Web Server & DNS', category: 'Infrastructure', color: '#10b981' },
-  { key: 'ssl', name: 'SSL/TLS', category: 'Security', color: '#22c55e' },
-  { key: 'packet-tracer', name: 'Cisco Packet Tracer', category: 'Networking', color: '#049fd9' },
-  { key: 'wireshark', name: 'Wireshark', category: 'Packet Analysis', color: '#60a5fa' },
-  { key: 'mininet', name: 'Mininet', category: 'SDN Emulation', color: '#818cf8' },
-  { key: 'python', name: 'Python', category: 'Scripting', color: '#3776ab' },
-  { key: 'react', name: 'React', category: 'Frontend', color: '#61dafb' },
-  { key: 'typescript', name: 'TypeScript', category: 'Language', color: '#3178c6' },
-  { key: 'git', name: 'Git', category: 'VCS', color: '#f05032' },
-  { key: 'github', name: 'GitHub', category: 'Platform', color: '#f0f0ff' },
+  {
+    key: 'linux',
+    name: 'Linux (Ubuntu)',
+    category: 'OS / Server',
+    color: '#e95420',
+    usageId: 'Administrasi server, konfigurasi layanan jaringan, manajemen permission, dan setup self-hosted di terminal.',
+    usageEn: 'Server administration, network service configuration, permission management, and self-hosted setups via terminal.',
+  },
+  {
+    key: 'kali',
+    name: 'Kali Linux',
+    category: 'Cybersecurity',
+    color: '#38bdf8',
+    usageId: 'Eksplorasi keamanan jaringan, pengujian dasar di lingkungan lab lokal, dan latihan reconnaissance.',
+    usageEn: 'Network security exploration, basic testing in isolated lab environments, and reconnaissance practice.',
+  },
+  {
+    key: 'dns-web',
+    name: 'Web Server & DNS',
+    category: 'Infrastructure',
+    color: '#10b981',
+    usageId: 'Setup web server dan pengelolaan record DNS domain kustom hingga routing HTTPS produksi.',
+    usageEn: 'Web server setup and custom domain DNS record management through production HTTPS routing.',
+  },
+  {
+    key: 'ssl',
+    name: 'SSL/TLS',
+    category: 'Security',
+    color: '#22c55e',
+    usageId: 'Konfigurasi enkripsi HTTPS dan verifikasi sertifikat TLS untuk mengamankan trafik layanan web.',
+    usageEn: 'HTTPS encryption setup and TLS certificate verification to secure web service traffic.',
+  },
+  {
+    key: 'packet-tracer',
+    name: 'Cisco Packet Tracer',
+    category: 'Networking',
+    color: '#049fd9',
+    usageId: 'Simulasi topologi routing, switching, subnetting, dan materi praktikum CCNA di kampus.',
+    usageEn: 'Routing, switching, and subnetting topology simulations supporting CCNA lab coursework.',
+  },
+  {
+    key: 'wireshark',
+    name: 'Wireshark',
+    category: 'Packet Analysis',
+    color: '#60a5fa',
+    usageId: 'Bedah paket trafik jaringan, inspeksi header protokol, dan troubleshooting konektivitas.',
+    usageEn: 'Packet-level traffic inspection, protocol header analysis, and connectivity troubleshooting.',
+  },
+  {
+    key: 'mininet',
+    name: 'Mininet',
+    category: 'SDN Emulation',
+    color: '#818cf8',
+    usageId: 'Emulasi topologi jaringan virtual untuk eksperimen dan praktikum jaringan di Telkom University.',
+    usageEn: 'Virtual network topology emulation for coursework and networking lab experiments at Telkom University.',
+  },
+  {
+    key: 'python',
+    name: 'Python',
+    category: 'Scripting',
+    color: '#3776ab',
+    usageId: 'Scripting otomasi tugas ringan, pengolahan data, dan pendukung eksperimen jaringan.',
+    usageEn: 'Lightweight automation scripting, data processing, and networking lab support scripts.',
+  },
+  {
+    key: 'react',
+    name: 'React',
+    category: 'Frontend',
+    color: '#61dafb',
+    usageId: 'Membangun antarmuka web interaktif seperti portofolio ini dan company profile UD. Surya Grafika.',
+    usageEn: 'Building interactive web interfaces such as this portfolio and the UD. Surya Grafika site.',
+  },
+  {
+    key: 'typescript',
+    name: 'TypeScript',
+    category: 'Language',
+    color: '#3178c6',
+    usageId: 'Pengetikan ketat untuk menjaga kode frontend, state, dan integrasi API tetap aman dan rapi.',
+    usageEn: 'Strict typing to keep frontend code, state, and API integrations clean and reliable.',
+  },
+  {
+    key: 'git',
+    name: 'Git',
+    category: 'VCS',
+    color: '#f05032',
+    usageId: 'Kontrol versi kode harian, pengelolaan branch, dan pencatatan riwayat perubahan proyek.',
+    usageEn: 'Daily source version control, branch management, and clean change history across projects.',
+  },
+  {
+    key: 'github',
+    name: 'GitHub',
+    category: 'Platform',
+    color: '#f0f0ff',
+    usageId: 'Penyimpanan repositori proyek dan alur auto-deploy ke Vercel dari branch utama.',
+    usageEn: 'Repository hosting and automated Vercel deployment pipeline from the main branch.',
+  },
 ];
 
 export const techMap: Record<TechIconKey, TechStackItem> = techStack.reduce(

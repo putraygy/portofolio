@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Terminal, X } from 'lucide-react';
 import type { PortfolioTabKey } from '../sections/ExperienceSection';
+import { useLanguage } from '../hooks/useLanguage';
 import { useSoundFx } from '../hooks/useSoundFx';
 import { triggerHaptic } from '../utils/haptics';
 import {
@@ -17,11 +18,6 @@ interface MiniTerminalProps {
   onOpenProject: (slug: string) => void;
 }
 
-const INITIAL_LINES: TerminalLine[] = [
-  { kind: 'accent', text: 'dewa@portofolio:~$' },
-  { kind: 'out', text: 'Ketik "help" atau tap perintah di bawah.' },
-];
-
 export function MiniTerminal({
   open,
   onClose,
@@ -29,8 +25,13 @@ export function MiniTerminal({
   onChangeTab,
   onOpenProject,
 }: MiniTerminalProps) {
+  const { lang, copy } = useLanguage();
   const { playClick, playSuccess } = useSoundFx();
-  const [lines, setLines] = useState<TerminalLine[]>(INITIAL_LINES);
+  const initialLines: TerminalLine[] = [
+    { kind: 'accent', text: 'dewa@portofolio:~$' },
+    { kind: 'out', text: copy.terminal.welcomeHint },
+  ];
+  const [lines, setLines] = useState<TerminalLine[]>(initialLines);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -76,7 +77,7 @@ export function MiniTerminal({
     const trimmed = raw.trim();
     if (!trimmed) return;
 
-    const result = executeTerminalCommand(trimmed);
+    const result = executeTerminalCommand(trimmed, lang);
     setHistory((prev) => [trimmed, ...prev.slice(0, 19)]);
     setHistoryIndex(-1);
     setInput('');
@@ -89,7 +90,7 @@ export function MiniTerminal({
     triggerHaptic(10);
 
     if (result.action?.type === 'clear') {
-      setLines(INITIAL_LINES);
+      setLines(initialLines);
       return;
     }
 
@@ -144,7 +145,7 @@ export function MiniTerminal({
       className="mini-terminal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Terminal interaktif"
+      aria-label={copy.terminal.dialogAria}
       onClick={onClose}
     >
       <div className="mini-terminal-sheet" onClick={(e) => e.stopPropagation()}>
@@ -158,7 +159,7 @@ export function MiniTerminal({
           <button
             type="button"
             className="mini-terminal-close"
-            aria-label="Tutup terminal"
+            aria-label={copy.terminal.closeAria}
             onClick={() => {
               playClick();
               onClose();
@@ -176,7 +177,7 @@ export function MiniTerminal({
           ))}
         </div>
 
-        <div className="mini-terminal-chips" aria-label="Perintah cepat">
+        <div className="mini-terminal-chips" aria-label={copy.terminal.chipsAria}>
           {QUICK_COMMANDS.map((cmd) => (
             <button
               key={cmd}
@@ -201,13 +202,13 @@ export function MiniTerminal({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleInputKeyDown}
             placeholder="help"
-            aria-label="Perintah terminal"
+            aria-label={copy.terminal.inputAria}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
           />
           <button type="submit" className="mini-terminal-run">
-            Jalankan
+            {copy.terminal.runBtn}
           </button>
         </form>
       </div>

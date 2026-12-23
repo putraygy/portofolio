@@ -2,14 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, Terminal, Volume2, VolumeX, X } from 'lucide-react';
 import { LiquidGlass } from './LiquidGlass';
 import { profile } from '../data/profile';
+import { useLanguage } from '../hooks/useLanguage';
 import { useSoundFx } from '../hooks/useSoundFx';
+import { triggerHaptic } from '../utils/haptics';
 
-const NAV_ITEMS = [
-  { id: 'Home', label: 'Home' },
-  { id: 'About', label: 'About' },
-  { id: 'Portofolio', label: 'Portfolio' },
-  { id: 'Contact', label: 'Contact' },
-] as const;
+const NAV_IDS = ['Home', 'About', 'Portofolio', 'Contact'] as const;
 
 interface NavbarProps {
   onNavigateSection: (sectionId: string) => void;
@@ -18,7 +15,14 @@ interface NavbarProps {
 }
 
 export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: NavbarProps) {
+  const { lang, toggleLang, copy } = useLanguage();
   const { muted, toggleMute, playClick, playHover } = useSoundFx();
+  const navItems = [
+    { id: NAV_IDS[0], label: copy.nav.home },
+    { id: NAV_IDS[1], label: copy.nav.about },
+    { id: NAV_IDS[2], label: copy.nav.portfolio },
+    { id: NAV_IDS[3], label: copy.nav.contact },
+  ];
   const [activeId, setActiveId] = useState<string>('Home');
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -39,10 +43,10 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
     const handleScroll = () => {
       const marker = window.scrollY + window.innerHeight * 0.34;
       let current: string = 'Home';
-      for (const item of NAV_ITEMS) {
-        const el = document.getElementById(item.id);
+      for (const id of NAV_IDS) {
+        const el = document.getElementById(id);
         if (el && el.offsetTop <= marker) {
-          current = item.id;
+          current = id;
         }
       }
       setActiveId(current);
@@ -80,11 +84,17 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
     onNavigateSection(sectionId);
   };
 
+  const handleToggleLang = () => {
+    playClick();
+    triggerHaptic(8);
+    toggleLang();
+  };
+
   return (
     <header className="navbar-root">
       {/* Desktop Floating Pill */}
       <LiquidGlass className="navbar-container">
-        <nav className="navbar-desktop-links" aria-label="Navigasi utama">
+        <nav className="navbar-desktop-links" aria-label={copy.nav.mainAria}>
           <span
             className="navbar-active-pill"
             aria-hidden="true"
@@ -94,7 +104,7 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
               opacity: pillStyle.opacity,
             }}
           />
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <button
               key={item.id}
               ref={(el) => {
@@ -114,13 +124,23 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
 
         <button
           type="button"
+          className="navbar-lang-btn"
+          onClick={handleToggleLang}
+          aria-label={copy.nav.langToggleAria}
+          title={copy.nav.langToggleAria}
+        >
+          {lang.toUpperCase()}
+        </button>
+
+        <button
+          type="button"
           className="navbar-icon-btn"
           onClick={() => {
             playClick();
             onOpenTerminal();
           }}
-          aria-label="Buka terminal interaktif"
-          title="Terminal (Ctrl+K)"
+          aria-label={copy.nav.terminalAria}
+          title={copy.nav.terminalTitle}
         >
           <Terminal size={18} />
         </button>
@@ -129,8 +149,8 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
           type="button"
           className={`navbar-icon-btn ${muted ? 'is-muted' : ''}`}
           onClick={toggleMute}
-          aria-label={muted ? 'Aktifkan suara' : 'Matikan suara'}
-          title={muted ? 'Aktifkan suara' : 'Matikan suara'}
+          aria-label={muted ? copy.nav.unmuteAria : copy.nav.muteAria}
+          title={muted ? copy.nav.unmuteAria : copy.nav.muteAria}
         >
           {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
         </button>
@@ -150,13 +170,21 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
         <div className="navbar-mobile-actions">
           <button
             type="button"
+            className="navbar-lang-btn"
+            onClick={handleToggleLang}
+            aria-label={copy.nav.langToggleAria}
+          >
+            {lang.toUpperCase()}
+          </button>
+          <button
+            type="button"
             className="navbar-icon-btn"
             onClick={() => {
               playClick();
               setMobileOpen(false);
               onOpenTerminal();
             }}
-            aria-label="Buka terminal interaktif"
+            aria-label={copy.nav.terminalAria}
           >
             <Terminal size={17} />
           </button>
@@ -164,7 +192,7 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
             type="button"
             className={`navbar-icon-btn ${muted ? 'is-muted' : ''}`}
             onClick={toggleMute}
-            aria-label={muted ? 'Aktifkan suara' : 'Matikan suara'}
+            aria-label={muted ? copy.nav.unmuteAria : copy.nav.muteAria}
           >
             {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
           </button>
@@ -175,7 +203,7 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
               playClick();
               setMobileOpen((prev) => !prev);
             }}
-            aria-label="Toggle navigation menu"
+            aria-label={copy.nav.menuAria}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -185,7 +213,7 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
 
       {/* Mobile Dropdown Menu */}
       <LiquidGlass variant="panel" className={`navbar-mobile-menu ${mobileOpen ? 'is-open' : ''}`}>
-        {NAV_ITEMS.map((item) => (
+        {navItems.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -200,7 +228,7 @@ export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: Navb
           className="btn-primary navbar-mobile-cta"
           onClick={() => handleNavClick('Contact')}
         >
-          Hubungi Saya
+          {copy.nav.mobileCta}
         </button>
       </LiquidGlass>
     </header>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import { profile } from '../data/profile';
+import { useLanguage } from '../hooks/useLanguage';
 import { useSoundFx } from '../hooks/useSoundFx';
 import { clamp } from '../utils/aboutReveal';
 import { triggerHaptic } from '../utils/haptics';
@@ -36,6 +37,7 @@ function renderParagraphWithLead(paragraph: string, highlight: string, isFirst: 
 }
 
 export function AboutSection({ onNavigateSection }: AboutSectionProps) {
+  const { copy } = useLanguage();
   const { playClick, playHover, playFlip } = useSoundFx();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number>(0);
@@ -43,6 +45,9 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
   const touchDownRef = useRef<{ x: number; y: number; ts: number } | null>(null);
   const [touchMode, setTouchMode] = useState<'idle' | 'tap-on' | 'tap-off'>('idle');
   const [touchHintDismissed, setTouchHintDismissed] = useState(false);
+  const [isHoverReveal, setIsHoverReveal] = useState(false);
+  const touchModeRef = useRef(touchMode);
+  touchModeRef.current = touchMode;
   const currentRef = useRef<RevealState>({
     x: 0,
     y: 0,
@@ -80,6 +85,10 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
     if (prefersReduced) {
       currentRef.current = { ...targetRef.current };
       applyVars(currentRef.current);
+      if (!hoverRef.current.active && stageRef.current) {
+        stageRef.current.dataset.spiderMode = touchModeRef.current;
+        setIsHoverReveal(false);
+      }
       return;
     }
 
@@ -106,8 +115,12 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
 
       if (settled) {
         currentRef.current = { ...tgt };
-        applyVars(cur);
+        applyVars(currentRef.current);
         rafRef.current = 0;
+        if (!hoverRef.current.active && stageRef.current) {
+          stageRef.current.dataset.spiderMode = touchModeRef.current;
+          setIsHoverReveal(false);
+        }
         return;
       }
 
@@ -126,8 +139,10 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
 
       const hover = hoverRef.current;
       const hoverR = clamp(rect.width * 0.34, 96, 132);
-      const anchorX = hover.active ? hover.x : rect.width * 0.5;
-      const anchorY = hover.active ? hover.y : rect.height * 0.44;
+      const hasActiveReveal =
+        hover.active || currentRef.current.alpha > 0.01 || currentRef.current.r > 0.5;
+      const anchorX = hasActiveReveal ? hover.x : rect.width * 0.5;
+      const anchorY = hasActiveReveal ? hover.y : rect.height * 0.44;
 
       if (snapOrigin && currentRef.current.alpha < 0.05) {
         currentRef.current.x = anchorX;
@@ -142,22 +157,55 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
         rimAlpha: hover.active ? 1 : 0,
       };
 
-      el.dataset.spiderMode = hover.active ? 'hover' : touchMode;
+      if (hover.active) {
+        el.dataset.spiderMode = 'hover';
+        setIsHoverReveal(true);
+      } else if (
+        currentRef.current.alpha < 0.01 &&
+        currentRef.current.r < 0.5 &&
+        currentRef.current.rimAlpha < 0.01
+      ) {
+        if (rafRef.current) {
+          window.cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        }
+        currentRef.current = { ...targetRef.current };
+        applyVars(currentRef.current);
+        el.dataset.spiderMode = touchModeRef.current;
+        setIsHoverReveal(false);
+        return;
+      }
+
       scheduleAnimation();
     },
-    [scheduleAnimation, touchMode]
+    [applyVars, scheduleAnimation]
   );
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
+    const resetReveal = () => {
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+      hoverRef.current = { ...hoverRef.current, active: false };
+      const cleared: RevealState = { x: 0, y: 0, r: 0, alpha: 0, rimAlpha: 0 };
+      currentRef.current = { ...cleared };
+      targetRef.current = { ...cleared };
+      applyVars(currentRef.current);
+      stage.dataset.spiderMode = 'idle';
+      setIsHoverReveal(false);
+      setTouchMode('idle');
+    };
+
     const readingObserver = new IntersectionObserver(
       ([entry]) => {
         const isVisible = Boolean(entry?.isIntersecting);
         stage.classList.toggle('is-reading-focus', isVisible);
         if (!isVisible) {
-          setTouchMode('idle');
+          resetReveal();
         }
       },
       { threshold: 0.45 }
@@ -167,7 +215,9 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
 
     const mql = window.matchMedia('(max-width: 900px), (hover: none), (pointer: coarse)');
     const onViewportChange = () => {
-      if (!mql.matches) {
+      if (mql.matches) {
+        resetReveal();
+      } else {
         setTouchMode('idle');
       }
     };
@@ -182,7 +232,7 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
         rafRef.current = 0;
       }
     };
-  }, []);
+  }, [applyVars]);
 
   const isTouchLikeViewport = () =>
     typeof window !== 'undefined' &&
@@ -248,13 +298,13 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
     <section id="About" className="about-root-section">
       <div className="section-inner">
         <div className="section-header-center about-header">
-          <h2 className="section-display-title">About Me</h2>
+          <h2 className="section-display-title">{copy.about.heading}</h2>
         </div>
 
         <div className="about-stage">
           <div className="about-intro">
             <h3 className="about-name-stack">
-              <span className="about-greeting">{profile.aboutGreeting}</span>
+              <span className="about-greeting">{copy.about.greeting}</span>
               {profile.aboutNameLines.map((line) => (
                 <span key={line} className="about-name-line">
                   {line}
@@ -270,7 +320,7 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
                 onNavigateSection('Contact');
               }}
             >
-              <span>Hubungi Saya</span>
+              <span>{copy.about.primaryCta}</span>
             </button>
           </div>
 
@@ -278,10 +328,10 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
             <div
               ref={stageRef}
               className="about-portrait-stage"
-              data-spider-mode={touchMode}
+              data-spider-mode={isHoverReveal ? 'hover' : touchMode}
               tabIndex={0}
               role="img"
-              aria-label={`Potret interaktif ${profile.fullName} dengan efek reveal armor Iron Man Mark 85`}
+              aria-label={copy.about.portraitAria}
               onPointerEnter={(e) => updateFromPointer(e, true)}
               onPointerMove={(e) => updateFromPointer(e, false)}
               onPointerDown={handlePointerDown}
@@ -317,15 +367,15 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
               className={`about-portrait-hint${touchHintDismissed ? ' is-hidden' : ''}`}
               aria-hidden="true"
             >
-              Tap foto
+              {copy.about.tapHint}
             </span>
           </div>
 
           <div className="about-bio">
             <div className="about-paragraphs">
-              {profile.aboutParagraphs.map((para, idx) => (
+              {copy.about.paragraphs.map((para, idx) => (
                 <p key={idx} className="about-paragraph">
-                  {renderParagraphWithLead(para, profile.aboutLeadHighlight, idx === 0)}
+                  {renderParagraphWithLead(para, copy.about.leadHighlight, idx === 0)}
                 </p>
               ))}
             </div>
@@ -338,7 +388,7 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
                 onNavigateSection('Portofolio');
               }}
             >
-              <span>Lihat Projek</span>
+              <span>{copy.about.secondaryCta}</span>
             </button>
           </div>
         </div>

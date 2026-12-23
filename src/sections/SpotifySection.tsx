@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
 import { ExternalLink, Pause, Play } from 'lucide-react';
 import { profile } from '../data/profile';
+import { useLanguage } from '../hooks/useLanguage';
 import { useSoundFx } from '../hooks/useSoundFx';
 import {
   clampProgressPercent,
@@ -125,6 +126,7 @@ function loadSpotifyIframeApi(timeoutMs = 8000): Promise<SpotifyIFrameAPI> {
 }
 
 export function SpotifySection() {
+  const { copy } = useLanguage();
   const { playHover } = useSoundFx();
   const spotifyUri = useMemo(
     () =>
@@ -243,18 +245,18 @@ export function SpotifySection() {
   };
 
   const audioNote = isPreviewDuration(playback.duration)
-    ? 'Pratinjau 30 detik. Login Spotify di browser dan izinkan third-party cookies untuk durasi penuh.'
+    ? copy.spotify.previewNote
     : embedMode === 'fallback'
-      ? 'Jika audio tidak terdengar, izinkan third-party cookies untuk open.spotify.com atau buka playlist di Spotify.'
+      ? copy.spotify.fallbackNote
       : null;
 
   return (
-    <section className="spotify-section" aria-label="Playlist Spotify">
+    <section className="spotify-section" aria-label={copy.spotify.sectionAria}>
       <div className="section-inner">
         <div className="spotify-card">
           <div className="spotify-copy">
-            <h2 className="spotify-title">{profile.spotify.title}</h2>
-            <p className="spotify-desc">{profile.spotify.description}</p>
+            <h2 className="spotify-title">{copy.spotify.title}</h2>
+            <p className="spotify-desc">{copy.spotify.description}</p>
             <a
               href={profile.spotify.playlistUrl}
               target="_blank"
@@ -262,7 +264,7 @@ export function SpotifySection() {
               className="btn-secondary"
               onMouseEnter={playHover}
             >
-              {profile.spotify.ctaLabel}
+              {copy.spotify.ctaLabel}
               <ExternalLink size={15} />
             </a>
           </div>
@@ -289,7 +291,7 @@ export function SpotifySection() {
                 <button
                   type="button"
                   className="spotify-play-btn"
-                  aria-label={playback.isPaused ? 'Putar musik' : 'Jeda musik'}
+                  aria-label={playback.isPaused ? copy.spotify.playAria : copy.spotify.pauseAria}
                   disabled={!isControllerReady}
                   onClick={handleTogglePlay}
                 >
@@ -303,7 +305,7 @@ export function SpotifySection() {
                   max={maxSeconds}
                   value={currentSeconds}
                   disabled={!hasDuration}
-                  aria-label="Durasi lagu"
+                  aria-label={copy.spotify.seekAria}
                   style={sliderStyle}
                   onChange={handleSeek}
                 />

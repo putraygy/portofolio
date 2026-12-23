@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { profile } from '../data/profile';
+import { useLanguage } from '../hooks/useLanguage';
 import { computePreloaderScale, stepPreloaderProgress } from '../utils/motionHelpers';
 
 const PRELOAD_ASSETS = [
@@ -18,6 +19,7 @@ interface PreloaderProps {
 }
 
 export function Preloader({ onExitStart }: PreloaderProps) {
+  const { copy } = useLanguage();
   const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -158,7 +160,7 @@ export function Preloader({ onExitStart }: PreloaderProps) {
     <div
       className={`welcome-screen-root ${exiting ? 'is-exit' : ''}`}
       role="status"
-      aria-label="Memuat portofolio"
+      aria-label={copy.preloader.loadingAria}
     >
       <div className="welcome-screen-card">
         <div className="welcome-screen-mark">{profile.brandShort[0]}</div>
@@ -172,11 +174,11 @@ export function Preloader({ onExitStart }: PreloaderProps) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
-          aria-label="Progres pemuatan portofolio"
+          aria-label={copy.preloader.progressAria}
         >
           <div ref={barRef} className="welcome-progress-bar" />
         </div>
-        <div className="welcome-screen-status">Memuat... {progress}%</div>
+        <div className="welcome-screen-status">{copy.preloader.status(progress)}</div>
       </div>
     </div>
   );

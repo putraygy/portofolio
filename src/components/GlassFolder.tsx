@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useLanguage } from '../hooks/useLanguage';
 import { useSoundFx } from '../hooks/useSoundFx';
 import { triggerHaptic } from '../utils/haptics';
 import { computeFolderTilt } from '../utils/motionHelpers';
@@ -16,6 +17,7 @@ export function GlassFolder({
   previews,
   onOpen,
 }: GlassFolderProps) {
+  const { copy } = useLanguage();
   const { playClick, playHover } = useSoundFx();
   const rootRef = useRef<HTMLButtonElement | null>(null);
   const [entered, setEntered] = useState<boolean>(() => {
@@ -107,7 +109,7 @@ export function GlassFolder({
         triggerHaptic(10);
         onOpen();
       }}
-      aria-label={`Buka ${label} (${count})`}
+      aria-label={copy.experience.openFolderAria(label, count)}
     >
       <div className="gf-scene">
         <div className="gf-tilt">

@@ -11,3 +11,4 @@
 | `M4` | Content & Media Finalization (GitHub, Live/Repo URLs, Achievements) *(run `vibecode new-milestone m4-content-assets`)* | — | `planned` | `no` |
 | `M5` | Supabase Persistence & RLS Moderation for Contact & Guestbook | [m5-supabase-persistence.md](./plan/m5-supabase-persistence.md) | `done` | `yes` |
 | `M6` | Mobile-First Wow, Translucent Folders, Achievements Removal & Mini-Terminal | [m6-mobile-wow-polish.md](./plan/m6-mobile-wow-polish.md) | `done` | `yes` |
+| `M7` | Share Preview OG/Favicon/SEO, Lazy Loading, Interactive Tech Stack & ID/EN Toggle | [m7-seo-perf-i18n.md](./plan/m7-seo-perf-i18n.md) | `done` | `yes` |

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Check,
   Copy,
@@ -11,10 +12,11 @@ import {
   X,
 } from 'lucide-react';
 import { profile } from '../data/profile';
+import { useLanguage } from '../hooks/useLanguage';
 import { triggerHaptic } from '../utils/haptics';
+import { formatRelativeTime } from '../utils/i18n';
 import {
   addComment,
-  formatRelativeTimeId,
   getComments,
   isSupabaseConfigured,
   submitContactMessage,
@@ -26,6 +28,7 @@ import { useSoundFx } from '../hooks/useSoundFx';
 const INITIAL_VISIBLE_COMMENTS = 4;
 
 export function ContactSection() {
+  const { lang, copy } = useLanguage();
   const { playClick, playSuccess, playHover } = useSoundFx();
 
   // Contact Form state
@@ -66,13 +69,14 @@ export function ContactSection() {
       const data = await getComments();
       setComments(data);
     } catch (err) {
-      setCommentsError(err instanceof Error ? err.message : 'Gagal memuat komentar.');
+      setCommentsError(err instanceof Error ? err.message : copy.contact.loadCommentsError);
     } finally {
       setCommentsLoading(false);
     }
   };
 
   useEffect(() => {
+    ScrollTrigger.refresh();
     void loadComments();
   }, []);
 
@@ -132,13 +136,13 @@ export function ContactSection() {
       setContactFeedback({
         type: 'success',
         text: isSupabaseConfigured()
-          ? 'Pesan berhasil dikirim.'
-          : 'Pesan tersimpan di browser ini.',
+          ? copy.contact.sentSupabase
+          : copy.contact.sentLocal,
       });
     } catch (err) {
       setContactFeedback({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Gagal mengirim pesan.',
+        text: err instanceof Error ? err.message : copy.contact.sendError,
       });
     } finally {
       setContactSubmitting(false);
@@ -149,7 +153,7 @@ export function ContactSection() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      setCommentFeedback({ type: 'error', text: 'Ukuran foto maksimal 5 MB.' });
+      setCommentFeedback({ type: 'error', text: copy.contact.avatarTooLarge });
       return;
     }
     if (avatarPreview) URL.revokeObjectURL(avatarPreview);
@@ -186,12 +190,12 @@ export function ContactSection() {
       playSuccess();
       setCommentFeedback({
         type: 'success',
-        text: 'Komentar ditambahkan.',
+        text: copy.contact.commentAdded,
       });
     } catch (err) {
       setCommentFeedback({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Gagal menambahkan komentar.',
+        text: err instanceof Error ? err.message : copy.contact.commentError,
       });
     } finally {
       setCommentSubmitting(false);
@@ -209,7 +213,7 @@ export function ContactSection() {
     } catch (err) {
       setCommentFeedback({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Gagal memperbarui suka komentar.',
+        text: err instanceof Error ? err.message : copy.contact.likeError,
       });
     } finally {
       setLikingIds((prev) => {
@@ -233,14 +237,14 @@ export function ContactSection() {
     <section id="Contact" className="contact-root-section">
       <div className="section-inner">
         <div className="contact-section-header">
-          <h2 className="section-display-title">Hubungi Saya</h2>
+          <h2 className="section-display-title">{copy.contact.heading}</h2>
         </div>
 
         <div className="contact-main-grid">
           {/* Left Panel: Contact Form + Social Cards */}
           <div className="contact-panel">
             <div className="contact-panel-header">
-              <h3 className="contact-panel-title">Kirim Pesan</h3>
+              <h3 className="contact-panel-title">{copy.contact.formTitle}</h3>
             </div>
 
             <form className="form-stack" onSubmit={handleContactSubmit}>
@@ -256,7 +260,7 @@ export function ContactSection() {
               />
               <div className="form-field">
                 <label htmlFor="contact-name" className="form-label">
-                  Nama
+                  {copy.contact.nameLabel}
                 </label>
                 <input
                   id="contact-name"
@@ -270,13 +274,13 @@ export function ContactSection() {
 
               <div className="form-field">
                 <label htmlFor="contact-email" className="form-label">
-                  Email
+                  {copy.contact.emailLabel}
                 </label>
                 <input
                   id="contact-email"
                   type="email"
                   className="form-input"
-                  placeholder="nama@email.com"
+                  placeholder={copy.contact.emailPlaceholder}
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
                   required
@@ -285,7 +289,7 @@ export function ContactSection() {
 
               <div className="form-field">
                 <label htmlFor="contact-message" className="form-label">
-                  Pesan
+                  {copy.contact.messageLabel}
                 </label>
                 <textarea
                   id="contact-message"
@@ -311,7 +315,7 @@ export function ContactSection() {
                 disabled={contactSubmitting}
                 onMouseEnter={playHover}
               >
-                {contactSubmitting ? 'Mengirim...' : 'Kirim Pesan'}
+                {contactSubmitting ? copy.contact.sendingBtn : copy.contact.sendBtn}
               </button>
             </form>
 
@@ -324,12 +328,12 @@ export function ContactSection() {
                 <button
                   type="button"
                   className={`contact-copy-btn${emailCopied ? ' is-copied' : ''}`}
-                  aria-label="Salin alamat email"
+                  aria-label={copy.contact.copyEmailAria}
                   onMouseEnter={playHover}
                   onClick={() => void handleCopyEmail()}
                 >
                   {emailCopied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-                  <span>{emailCopied ? 'Disalin' : 'Salin'}</span>
+                  <span>{emailCopied ? copy.contact.copiedLabel : copy.contact.copyLabel}</span>
                 </button>
               </div>
               <div className="contact-social-cards">
@@ -361,7 +365,7 @@ export function ContactSection() {
           {/* Right Panel: Guestbook / Comments */}
           <div className="contact-panel">
             <div className="contact-panel-header">
-              <h3 className="contact-panel-title">Komentar</h3>
+              <h3 className="contact-panel-title">{copy.contact.guestbookTitle}</h3>
               <span className="contact-count-pill">{comments.length}</span>
             </div>
 
@@ -378,7 +382,7 @@ export function ContactSection() {
               />
               <div className="form-field">
                 <label htmlFor="comment-author" className="form-label">
-                  Nama
+                  {copy.contact.nameLabel}
                 </label>
                 <input
                   id="comment-author"
@@ -392,7 +396,7 @@ export function ContactSection() {
 
               <div className="form-field">
                 <label htmlFor="comment-text" className="form-label">
-                  Komentar
+                  {copy.contact.commentLabel}
                 </label>
                 <textarea
                   id="comment-text"
@@ -406,7 +410,7 @@ export function ContactSection() {
               <div className="avatar-upload-row">
                 <label className="avatar-upload-btn">
                   <ImagePlus size={17} />
-                  <span>Foto Profil (maks 5 MB)</span>
+                  <span>{copy.contact.avatarLabel}</span>
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -418,12 +422,12 @@ export function ContactSection() {
 
                 {avatarPreview && (
                   <span className="avatar-preview-chip">
-                    <img src={avatarPreview} alt="Pratinjau avatar" />
-                    <span>Siap</span>
+                    <img src={avatarPreview} alt="Avatar" />
+                    <span>{copy.contact.avatarReady}</span>
                     <button
                       type="button"
                       onClick={clearAvatar}
-                      aria-label="Hapus foto profil"
+                      aria-label={copy.contact.removeAvatarAria}
                     >
                       <X size={14} />
                     </button>
@@ -446,12 +450,12 @@ export function ContactSection() {
                 disabled={commentSubmitting}
                 onMouseEnter={playHover}
               >
-                {commentSubmitting ? 'Mengirim...' : 'Kirim Komentar'}
+                {commentSubmitting ? copy.contact.sendingBtn : copy.contact.sendCommentBtn}
               </button>
             </form>
 
             {commentsLoading ? (
-              <p className="comments-empty">Memuat komentar...</p>
+              <p className="comments-empty">{copy.contact.loadingComments}</p>
             ) : commentsError ? (
               <div className="form-feedback form-feedback--error" role="alert">
                 <span>{commentsError}</span>
@@ -460,11 +464,11 @@ export function ContactSection() {
                   className="comments-retry-btn"
                   onClick={() => void loadComments()}
                 >
-                  Muat ulang
+                  {copy.contact.retryBtn}
                 </button>
               </div>
             ) : comments.length === 0 ? (
-              <p className="comments-empty">Belum ada komentar.</p>
+              <p className="comments-empty">{copy.contact.emptyComments}</p>
             ) : (
               <div className="comments-list" data-lenis-prevent>
                 {visibleComments.map((cmt) => {
@@ -493,7 +497,7 @@ export function ContactSection() {
                             {cmt.isAdmin && <span className="comment-admin-badge">Admin</span>}
                           </span>
                           <span className="comment-time">
-                            {formatRelativeTimeId(cmt.createdAt)}
+                            {formatRelativeTime(cmt.createdAt, lang)}
                           </span>
                         </div>
                         <p className="comment-text">{cmt.message}</p>
@@ -502,7 +506,7 @@ export function ContactSection() {
                           className={`comment-like-btn ${cmt.likedByMe ? 'is-liked' : ''}`}
                           onClick={() => void handleLike(cmt.id)}
                           disabled={likingIds.has(cmt.id)}
-                          aria-label={`Sukai komentar dari ${cmt.author}`}
+                          aria-label={copy.contact.likeAria(cmt.author)}
                         >
                           <Heart
                             size={15}
@@ -526,7 +530,7 @@ export function ContactSection() {
                   setVisibleCount((prev) => prev + 4);
                 }}
               >
-                Lihat komentar lainnya ({comments.length - visibleCount} tersisa)
+                {copy.contact.moreComments(comments.length - visibleCount)}
               </button>
             )}
           </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { profile } from '../data/profile';
+import { useLanguage } from '../hooks/useLanguage';
 import { useSoundFx } from '../hooks/useSoundFx';
 import { triggerHaptic } from '../utils/haptics';
 import {
@@ -742,6 +743,7 @@ interface Lanyard3DProps {
 }
 
 export function Lanyard3D({ heroReady = true }: Lanyard3DProps) {
+  const { copy } = useLanguage();
   const { playFlip } = useSoundFx();
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1004,26 +1006,44 @@ export function Lanyard3D({ heroReady = true }: Lanyard3DProps) {
       const fovRad = THREE.MathUtils.degToRad(camera.fov);
       const tanHalf = Math.tan(fovRad / 2);
 
+      let anchorX = 0;
+      let anchorY = 0;
+      let strapLen = 1.65;
+
       if (isMobileMode) {
         const fitW = 2.9 / (2 * tanHalf * camera.aspect);
         const fitH = 4.1 / (2 * tanHalf);
         camera.position.z = Math.max(7.6, fitW, fitH);
         const visH = 2 * camera.position.z * tanHalf;
-        const anchorY = visH * 0.5 + 0.5;
-        const strapLen = Math.max(1.35, visH * 0.34);
-        setAnchor(physics, new THREE.Vector3(0, anchorY, 0), strapLen);
+        anchorX = 0;
+        anchorY = visH * 0.5 + 0.5;
+        strapLen = Math.max(1.35, visH * 0.34);
+        setAnchor(physics, new THREE.Vector3(anchorX, anchorY, 0), strapLen);
       } else {
         camera.position.z = THREE.MathUtils.clamp(9.7 / Math.min(camera.aspect / 1.45, 1.15), 8.5, 11.4);
         const visH = 2 * camera.position.z * tanHalf;
         const visW = visH * camera.aspect;
         const heroHalfW = Math.min(w, 1420) * 0.5;
-        const anchorX = ((heroHalfW * 0.55) / w) * visW;
-        const anchorY = visH * 0.5 + 0.45;
+        anchorX = ((heroHalfW * 0.55) / w) * visW;
+        anchorY = visH * 0.5 + 0.45;
         // Center the full card (holder + hardware) inside the desktop hero with breathing margin.
-        const strapLen = Math.max(1.65, visH * 0.5 - 0.78);
+        strapLen = Math.max(1.65, visH * 0.5 - 0.78);
         setAnchor(physics, new THREE.Vector3(anchorX, anchorY, 0), strapLen);
       }
       camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+
+      const cardBottomWorld = new THREE.Vector3(
+        anchorX,
+        anchorY - strapLen - CLAMP_LOCAL_OFFSET.y - CARD_H * 0.5,
+        0
+      );
+      const proj = cardBottomWorld.project(camera);
+      const hintX = ((proj.x + 1) * 0.5) * w;
+      const cardBottomY = ((1 - proj.y) * 0.5) * h;
+      const hintY = Math.min(h - 24, Math.max(24, cardBottomY + (isMobileMode ? 12 : 18)));
+      wrap.style.setProperty('--hint-x', `${hintX.toFixed(1)}px`);
+      wrap.style.setProperty('--hint-y', `${hintY.toFixed(1)}px`);
     };
     handleResize();
     const ro = new ResizeObserver(handleResize);
@@ -1399,14 +1419,14 @@ export function Lanyard3D({ heroReady = true }: Lanyard3DProps) {
     <div
       ref={wrapRef}
       className={`lanyard-canvas-wrap ${dragging ? 'is-dragging' : ''}`}
-      aria-label="Kartu identitas 3D interaktif yang bisa ditarik, diayunkan, dan diklik untuk dibalik"
+      aria-label={copy.hero.lanyardAria}
     >
       <canvas ref={canvasRef} className="lanyard-canvas" />
       <span
         className={`lanyard-hint${interacted ? ' is-hidden' : ''}`}
         aria-hidden="true"
       >
-        Geser atau tap kartu
+        {copy.hero.lanyardHint}
       </span>
     </div>
   );

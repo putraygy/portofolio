@@ -3,7 +3,9 @@ import gsap from 'gsap';
 import { ArrowLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { TechIcon } from '../components/TechIcon';
 import { projects, techMap } from '../data/portfolio';
+import { useLanguage } from '../hooks/useLanguage';
 import { useSoundFx } from '../hooks/useSoundFx';
+import { PROJECTS_EN } from '../utils/i18n';
 
 interface ProjectDetailPageProps {
   slug: string;
@@ -11,6 +13,7 @@ interface ProjectDetailPageProps {
 }
 
 export function ProjectDetailPage({ slug, onBack }: ProjectDetailPageProps) {
+  const { lang, copy } = useLanguage();
   const { playClick, playHover } = useSoundFx();
   const containerRef = useRef<HTMLElement | null>(null);
   const project = projects.find((p) => p.slug === slug);
@@ -50,18 +53,21 @@ export function ProjectDetailPage({ slug, onBack }: ProjectDetailPageProps) {
             }}
           >
             <ArrowLeft size={16} />
-            Kembali ke Portofolio
+            {copy.detail.backBtn}
           </button>
           <div className="section-header-center" style={{ marginTop: '64px' }}>
-            <h1 className="section-display-title">Proyek tidak ditemukan</h1>
-            <p className="section-subtitle">
-              Tautan proyek yang kamu buka tidak tersedia. Silakan kembali ke daftar portofolio.
-            </p>
+            <h1 className="section-display-title">{copy.detail.notFoundTitle}</h1>
+            <p className="section-subtitle">{copy.detail.notFoundDesc}</p>
           </div>
         </div>
       </main>
     );
   }
+
+  const tr = lang === 'en' ? PROJECTS_EN[project.slug] : undefined;
+  const category = tr?.category ?? project.category;
+  const fullDescription = tr?.fullDescription ?? project.fullDescription;
+  const features = tr?.features ?? project.features;
 
   return (
     <main ref={containerRef} className="detail-page-root">
@@ -77,10 +83,10 @@ export function ProjectDetailPage({ slug, onBack }: ProjectDetailPageProps) {
             }}
           >
             <ArrowLeft size={16} />
-            Kembali ke Portofolio
+            {copy.detail.backBtn}
           </button>
           <div className="detail-crumb-trail">
-            <span>Projects</span>
+            <span>{copy.portfolio.tabs.projects}</span>
             <ChevronRight size={15} />
             <span className="detail-crumb-current">{project.title}</span>
           </div>
@@ -89,18 +95,18 @@ export function ProjectDetailPage({ slug, onBack }: ProjectDetailPageProps) {
         <div className="detail-grid">
           <div className="detail-info">
             <div className="detail-badges">
-              <span className="detail-badge">{project.category}</span>
+              <span className="detail-badge">{category}</span>
               <span className="detail-badge">{project.year}</span>
             </div>
 
             <h1 className="detail-title">{project.title}</h1>
 
-            <p className="detail-description">{project.fullDescription}</p>
+            <p className="detail-description">{fullDescription}</p>
 
             <div>
-              <h2 className="detail-subhead">Fitur Utama</h2>
+              <h2 className="detail-subhead">{copy.detail.featuresHeading}</h2>
               <ul className="detail-feature-list">
-                {project.features.map((feat) => (
+                {features.map((feat) => (
                   <li key={feat} className="detail-feature-item">
                     <span className="detail-feature-dot" aria-hidden="true" />
                     <span>{feat}</span>
@@ -110,7 +116,7 @@ export function ProjectDetailPage({ slug, onBack }: ProjectDetailPageProps) {
             </div>
 
             <div>
-              <h2 className="detail-subhead">Technologies Used</h2>
+              <h2 className="detail-subhead">{copy.detail.techHeading}</h2>
               <div className="detail-tech-chips">
                 {project.techStack.map((key) => {
                   const tech = techMap[key];
@@ -134,7 +140,7 @@ export function ProjectDetailPage({ slug, onBack }: ProjectDetailPageProps) {
                 onMouseEnter={playHover}
                 onClick={project.liveUrl === '#' ? (e) => e.preventDefault() : undefined}
               >
-                {project.liveUrl === '#' ? 'Live Demo (Menyusul)' : 'Live Demo'}
+                {project.liveUrl === '#' ? copy.detail.liveDemoSoon : copy.detail.liveDemo}
                 {project.liveUrl !== '#' && <ExternalLink size={16} />}
               </a>
               <a
@@ -146,7 +152,7 @@ export function ProjectDetailPage({ slug, onBack }: ProjectDetailPageProps) {
                 onMouseEnter={playHover}
                 onClick={project.repoUrl === '#' ? (e) => e.preventDefault() : undefined}
               >
-                {project.repoUrl === '#' ? 'Source Code (Menyusul)' : 'Source Code'}
+                {project.repoUrl === '#' ? copy.detail.sourceCodeSoon : copy.detail.sourceCode}
                 {project.repoUrl !== '#' && <ExternalLink size={16} />}
               </a>
             </div>

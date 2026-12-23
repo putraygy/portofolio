@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Github, Instagram, Music2 } from 'lucide-react';
 import { Lanyard3D } from '../components/Lanyard3D';
 import { profile } from '../data/profile';
+import { useLanguage } from '../hooks/useLanguage';
 import { useSoundFx } from '../hooks/useSoundFx';
 import { computeCipherText } from '../utils/motionHelpers';
 
@@ -14,13 +15,15 @@ const ROLE_HOLD_MS = 2600;
 const DECODE_DURATION_MS = 320;
 
 export function HeroSection({ onNavigateSection, heroReady = true }: HeroSectionProps) {
+  const { copy } = useLanguage();
   const { playClick, playHover } = useSoundFx();
-  const [roleText, setRoleText] = useState(profile.roles[0]);
+  const [roleText, setRoleText] = useState(copy.hero.roles[0]);
 
   useEffect(() => {
+    const roles = copy.hero.roles;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || profile.roles.length <= 1) {
-      setRoleText(profile.roles[0]);
+    setRoleText(roles[0]);
+    if (prefersReduced || roles.length <= 1) {
       return;
     }
 
@@ -33,8 +36,8 @@ export function HeroSection({ onNavigateSection, heroReady = true }: HeroSection
     const scheduleNext = () => {
       holdTimer = window.setTimeout(() => {
         if (cancelled) return;
-        const nextIdx = (roleIdx + 1) % profile.roles.length;
-        const target = profile.roles[nextIdx];
+        const nextIdx = (roleIdx + 1) % roles.length;
+        const target = roles[nextIdx];
         const startedAt = performance.now();
 
         const step = (now: number) => {
@@ -63,7 +66,7 @@ export function HeroSection({ onNavigateSection, heroReady = true }: HeroSection
       window.clearTimeout(holdTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [copy.hero.roles]);
 
   const renderSocialIcon = (id: 'github' | 'instagram' | 'tiktok') => {
     if (id === 'github') return <Github size={21} />;
@@ -82,7 +85,7 @@ export function HeroSection({ onNavigateSection, heroReady = true }: HeroSection
             <span className="hero-typewriter-caret" aria-hidden="true" />
           </div>
 
-          <p className="hero-description hero-reveal">{profile.heroBio}</p>
+          <p className="hero-description hero-reveal">{copy.hero.bio}</p>
 
           <div className="hero-cta-row hero-reveal">
             <button
@@ -94,7 +97,7 @@ export function HeroSection({ onNavigateSection, heroReady = true }: HeroSection
                 onNavigateSection('Portofolio');
               }}
             >
-              Lihat Projek
+              {copy.hero.primaryCta}
             </button>
             <button
               type="button"
@@ -105,7 +108,7 @@ export function HeroSection({ onNavigateSection, heroReady = true }: HeroSection
                 onNavigateSection('Contact');
               }}
             >
-              Hubungi Saya
+              {copy.hero.secondaryCta}
             </button>
           </div>
 
