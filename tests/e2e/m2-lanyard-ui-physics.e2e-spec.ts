@@ -148,6 +148,36 @@ describe('m2-lanyard-ui-physics: Coupled rigid-body pendulum physics', () => {
     const fwdFront = new THREE.Vector3(0, 0, 1).applyQuaternion(state.cardQuat);
     assert.ok(fwdFront.z > 0.75, `Expected front face restored (z > 0.75), got ${fwdFront.z.toFixed(3)}`);
   });
+
+  it('flips cleanly to back and front even when triggered mid-swing after a hard pull', () => {
+    const state = phys.createLanyardPhysics({
+      anchor: new THREE.Vector3(0, 2.9, 0),
+      strapLength: 2.35,
+      reducedMotion: true,
+    });
+
+    const restX = state.cardPos.x;
+    phys.startDrag(state, new THREE.Vector3(0, -0.3, 0), state.cardPos.clone());
+    phys.moveDrag(state, new THREE.Vector3(restX - 4.0, state.cardPos.y + 0.6, 0));
+    stepFrames(phys, state, 0.8);
+    phys.endDrag(state);
+
+    // Trigger flip while swinging rapidly
+    stepFrames(phys, state, 0.15);
+    assert.ok(Math.abs(state.cardVel.x) > 0.5, 'Expected card to still be swinging rapidly');
+    phys.triggerFlip(state);
+    stepFrames(phys, state, 1.2);
+
+    const fwdBack = new THREE.Vector3(0, 0, 1).applyQuaternion(state.cardQuat);
+    assert.ok(fwdBack.z < -0.75, `Expected back face visible after mid-swing flip (z < -0.75), got ${fwdBack.z.toFixed(3)}`);
+
+    // Trigger flip back mid-motion
+    phys.triggerFlip(state);
+    stepFrames(phys, state, 1.2);
+
+    const fwdFront = new THREE.Vector3(0, 0, 1).applyQuaternion(state.cardQuat);
+    assert.ok(fwdFront.z > 0.75, `Expected front face restored after second mid-swing flip (z > 0.75), got ${fwdFront.z.toFixed(3)}`);
+  });
 });
 
 interface LanyardQrModule {

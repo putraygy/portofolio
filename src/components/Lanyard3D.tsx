@@ -1073,7 +1073,12 @@ export function Lanyard3D() {
     let activePointerId: number | null = null;
     let downX = 0;
     let downY = 0;
+    let maxMoveDist = 0;
     let downTime = 0;
+
+    const isBlockedByUi = (target: EventTarget | null) =>
+      target instanceof Element &&
+      Boolean(target.closest('.navbar-root, [role="dialog"], button, a, input, textarea, select'));
 
     const hitTest = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect();
@@ -1093,6 +1098,21 @@ export function Lanyard3D() {
       return hits.length > 0 ? hits[0] : null;
     };
 
+    const hitTestForPointer = (clientX: number, clientY: number, isTouch: boolean) => {
+      const direct = hitTest(clientX, clientY);
+      if (direct || !isTouch) return direct;
+      for (const [dx, dy] of [
+        [14, 0],
+        [-14, 0],
+        [0, 14],
+        [0, -14],
+      ]) {
+        const hit = hitTest(clientX + dx, clientY + dy);
+        if (hit) return hit;
+      }
+      return null;
+    };
+
     const projectToDragPlane = (clientX: number, clientY: number, out: THREE.Vector3) => {
       const rect = canvas.getBoundingClientRect();
       ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -1104,10 +1124,13 @@ export function Lanyard3D() {
 
     const onWindowPointerMove = (e: PointerEvent) => {
       if (isDraggingLocal) {
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        maxMoveDist = Math.max(maxMoveDist, Math.hypot(e.clientX - downX, e.clientY - downY));
         projectToDragPlane(e.clientX, e.clientY, hitWorld);
         moveDrag(physics, hitWorld);
         return;
       }
+      if (e.pointerType !== 'mouse') return;
       const hit = hitTest(e.clientX, e.clientY);
       const interactive = hit !== null;
       canvas.style.pointerEvents = interactive ? 'auto' : 'none';
@@ -1116,13 +1139,17 @@ export function Lanyard3D() {
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      const hit = hitTest(e.clientX, e.clientY);
+      if (isDraggingLocal) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (isBlockedByUi(e.target)) return;
+      const hit = hitTestForPointer(e.clientX, e.clientY, e.pointerType === 'touch');
       if (!hit) return;
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
       isDraggingLocal = true;
       activePointerId = e.pointerId;
       downX = e.clientX;
       downY = e.clientY;
+      maxMoveDist = 0;
       downTime = performance.now();
       setDragging(true);
 
@@ -1134,14 +1161,18 @@ export function Lanyard3D() {
       dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1), hit.point);
       const localGrab = cardGroup.worldToLocal(tempV.copy(hit.point));
       startDrag(physics, localGrab, hit.point);
-      canvas.setPointerCapture(e.pointerId);
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Window-targeted touch events on WebKit may reject pointer capture on canvas.
+      }
     };
 
-    const onPointerUp = (e: PointerEvent) => {
+    const releaseDrag = (e: PointerEvent, allowFlip: boolean) => {
       if (!isDraggingLocal) return;
       if (activePointerId !== null && e.pointerId !== activePointerId) return;
 
-      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      const gestureDist = Math.max(maxMoveDist, Math.hypot(e.clientX - downX, e.clientY - downY));
       const elapsedMs = performance.now() - downTime;
 
       isDraggingLocal = false;
@@ -1150,18 +1181,45 @@ export function Lanyard3D() {
       setDragging(false);
       document.body.style.userSelect = '';
 
-      if (canvas.hasPointerCapture(e.pointerId)) {
-        canvas.releasePointerCapture(e.pointerId);
+      try {
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore if capture was never acquired or already released.
       }
 
-      if (dist < 6 && elapsedMs < 400) {
+      const maxTapDist = e.pointerType === 'touch' ? 18 : 6;
+      if (allowFlip && gestureDist < maxTapDist && elapsedMs < 400) {
         triggerFlip(physics);
       }
 
-      const stillHit = hitTest(e.clientX, e.clientY) !== null;
+      const stillHit = e.pointerType === 'mouse' && hitTest(e.clientX, e.clientY) !== null;
       canvas.style.pointerEvents = stillHit ? 'auto' : 'none';
       canvas.style.cursor = stillHit ? 'grab' : '';
       canvas.style.touchAction = stillHit ? 'none' : 'pan-y';
+    };
+
+    const onPointerUp = (e: PointerEvent) => releaseDrag(e, true);
+    const onPointerCancel = (e: PointerEvent) => releaseDrag(e, false);
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      if (isDraggingLocal) {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      if (isBlockedByUi(e.target)) return;
+      const touch = e.touches[0];
+      if (hitTestForPointer(touch.clientX, touch.clientY, true) !== null && e.cancelable) {
+        e.preventDefault();
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (isDraggingLocal && e.cancelable) {
+        e.preventDefault();
+      }
     };
 
     const onWindowPointerLeave = () => {
@@ -1171,11 +1229,13 @@ export function Lanyard3D() {
       canvas.style.touchAction = 'pan-y';
     };
 
+    window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onWindowPointerMove, { passive: true, capture: true });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+    window.addEventListener('touchstart', onTouchStart, { passive: false });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
     document.addEventListener('pointerleave', onWindowPointerLeave);
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -1206,11 +1266,13 @@ export function Lanyard3D() {
       logoImg.onload = null;
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
+      window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onWindowPointerMove, { capture: true });
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
       document.removeEventListener('pointerleave', onWindowPointerLeave);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointercancel', onPointerUp);
       document.body.style.userSelect = '';
 
       holderGeo.dispose();
