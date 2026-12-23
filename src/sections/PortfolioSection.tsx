@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ExternalLink, X, ZoomIn } from 'lucide-react';
 import { TechIcon } from '../components/TechIcon';
-import { achievements, certificates, projects, techMap, techStack } from '../data/portfolio';
+import { certificates, projects, techMap, techStack } from '../data/portfolio';
 import type { PortfolioTabKey } from './ExperienceSection';
 import { useSoundFx } from '../hooks/useSoundFx';
 
@@ -18,7 +18,6 @@ interface PortfolioSectionProps {
 const TABS: { key: PortfolioTabKey; label: string }[] = [
   { key: 'projects', label: 'Projects' },
   { key: 'certificates', label: 'Certificates' },
-  { key: 'achievements', label: 'Achievements' },
   { key: 'tech', label: 'Tech Stack' },
 ];
 
@@ -247,45 +246,6 @@ export function PortfolioSection({
                   </button>
                 );
               })}
-            </div>
-          ))}
-
-        {activeTab === 'achievements' &&
-          (achievements.length === 0 ? (
-            <div className="portfolio-panel-root portfolio-empty-state" role="status">
-              <p className="portfolio-empty-text">Belum ada penghargaan.</p>
-            </div>
-          ) : (
-            <div className="portfolio-panel-root media-card-grid">
-              {achievements.map((ach) => (
-                <button
-                  key={ach.id}
-                  type="button"
-                  className="media-card"
-                  onMouseEnter={playHover}
-                  onClick={() => {
-                    playClick();
-                    setLightbox({
-                      title: ach.title,
-                      subtitle: `${ach.event} • ${ach.rank} (${ach.year})`,
-                      image: ach.image,
-                    });
-                  }}
-                >
-                  <div className="media-card-img-wrap skeleton-image">
-                    <img src={ach.image} alt={ach.title} loading="lazy" />
-                    <span className="media-card-zoom-hint" aria-hidden="true">
-                      <ZoomIn size={24} />
-                    </span>
-                  </div>
-                  <div className="media-card-meta">
-                    <h3 className="media-card-title">{ach.title}</h3>
-                    <p className="media-card-sub">
-                      {ach.event} • {ach.year}
-                    </p>
-                  </div>
-                </button>
-              ))}
             </div>
           ))}
 

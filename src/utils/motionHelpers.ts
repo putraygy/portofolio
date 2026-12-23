@@ -151,3 +151,87 @@ export function sampleTopoField(x: number, y: number, z: number): number {
   const o2 = valueNoise3d(x * 0.0068 - z * 0.03, y * 0.0068 + 40, z * 1.45 + 17);
   return o1 * 0.72 + o2 * 0.28;
 }
+
+const CIPHER_CHARSET = '01ABCDEF#/_-';
+
+export function computeCipherText(target: string, progress: number, frameTick = 0): string {
+  if (!target) return '';
+  if (!Number.isFinite(progress)) return target;
+  const p = clampValue(progress, 0, 1);
+  if (p >= 1) return target;
+
+  const tick = Number.isFinite(frameTick) ? Math.floor(frameTick) : 0;
+  const revealedCount = Math.floor(p * target.length);
+  let out = '';
+  for (let i = 0; i < target.length; i++) {
+    const ch = target[i];
+    if (i < revealedCount || /\s/.test(ch)) {
+      out += ch;
+    } else {
+      const idx = Math.abs(i * 13 + tick * 7) % CIPHER_CHARSET.length;
+      out += CIPHER_CHARSET[idx];
+    }
+  }
+  return out;
+}
+
+export function computeScrollProgress(
+  scrollY: number,
+  docHeight: number,
+  viewportHeight: number
+): number {
+  if (
+    !Number.isFinite(scrollY) ||
+    !Number.isFinite(docHeight) ||
+    !Number.isFinite(viewportHeight) ||
+    docHeight <= viewportHeight
+  ) {
+    return 0;
+  }
+  return clampValue(scrollY / (docHeight - viewportHeight), 0, 1);
+}
+
+export interface TopoRipple {
+  x: number;
+  y: number;
+  startMs: number;
+}
+
+const RIPPLE_DURATION_MS = 950;
+const RIPPLE_SPEED_PX_MS = 0.24;
+const RIPPLE_SIGMA = 46;
+const RIPPLE_TWO_SIGMA_SQ = 2 * RIPPLE_SIGMA * RIPPLE_SIGMA;
+
+export function sampleTopoRippleOffset(
+  x: number,
+  y: number,
+  nowMs: number,
+  ripples: readonly TopoRipple[]
+): number {
+  if (
+    !ripples.length ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(nowMs)
+  ) {
+    return 0;
+  }
+
+  let total = 0;
+  for (let i = 0; i < ripples.length; i++) {
+    const ripple = ripples[i];
+    const ageMs = nowMs - ripple.startMs;
+    if (ageMs < 0 || ageMs >= RIPPLE_DURATION_MS) continue;
+    const dist = Math.hypot(x - ripple.x, y - ripple.y);
+    const radius = ageMs * RIPPLE_SPEED_PX_MS;
+    const delta = dist - radius;
+    const decay = 1 - ageMs / RIPPLE_DURATION_MS;
+    total +=
+      Math.sin(delta * 0.09) *
+      Math.exp(-(delta * delta) / RIPPLE_TWO_SIGMA_SQ) *
+      decay *
+      0.13;
+  }
+
+  return clampValue(total, -0.14, 0.14);
+}

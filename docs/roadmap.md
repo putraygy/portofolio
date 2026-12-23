@@ -1,6 +1,6 @@
 # Roadmap — PORTOFOLIO
 
-**Updated:** 2026-12-22
+**Updated:** 2026-12-23
 
 | Milestone | Title | Plan File | Status | Gate Passed |
 | :--- | :--- | :--- | :--- | :--- |
@@ -10,3 +10,4 @@
 | `M3` | Motion & Choreography (Preloader Curtain, GSAP ScrollTrigger, GlassFolder 3D, Micro-Interactions) | [m3-motion-choreography.md](./plan/m3-motion-choreography.md) | `done` | `yes` |
 | `M4` | Content & Media Finalization (GitHub, Live/Repo URLs, Achievements) *(run `vibecode new-milestone m4-content-assets`)* | — | `planned` | `no` |
 | `M5` | Supabase Persistence & RLS Moderation for Contact & Guestbook | [m5-supabase-persistence.md](./plan/m5-supabase-persistence.md) | `done` | `yes` |
+| `M6` | Mobile-First Wow, Translucent Folders, Achievements Removal & Mini-Terminal | [m6-mobile-wow-polish.md](./plan/m6-mobile-wow-polish.md) | `done` | `yes` |

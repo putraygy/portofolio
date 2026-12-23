@@ -1,9 +1,16 @@
 import { useEffect, useRef } from 'react';
-import { computeTopoParallaxOffset, sampleTopoField } from '../utils/motionHelpers';
+import {
+  computeTopoParallaxOffset,
+  sampleTopoField,
+  sampleTopoRippleOffset,
+  type TopoRipple,
+} from '../utils/motionHelpers';
 
 const DIVISIONS = 16;
 const FRAME_INTERVAL_MS = 32;
 const Z_SPEED = 0.12;
+const MAX_RIPPLES = 3;
+const RIPPLE_TTL_MS = 950;
 
 function lerpEdge(v0: number, v1: number, threshold: number): number {
   const denom = v1 - v0;
@@ -40,6 +47,7 @@ export function TopographicBg() {
     let scrollOffset = 0;
     let lastDrawTs = 0;
     let isVisible = true;
+    const ripples: TopoRipple[] = [];
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -72,16 +80,29 @@ export function TopographicBg() {
       ctx.lineTo(bx, by);
     };
 
-    const drawFrame = () => {
+    const drawFrame = (nowMs = performance.now()) => {
       ctx.globalAlpha = 1;
       ctx.fillStyle = bgColor;
       ctx.fillRect(0, 0, width, height);
 
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        if (nowMs - ripples[i].startMs >= RIPPLE_TTL_MS) {
+          ripples.splice(i, 1);
+        }
+      }
+      const hasRipples = !prefersReduced && ripples.length > 0;
+
       for (let r = 0; r < rows; r++) {
-        const y = r * cellSize + scrollOffset;
+        const screenY = r * cellSize;
+        const y = screenY + scrollOffset;
         const rowOffset = r * cols;
         for (let c = 0; c < cols; c++) {
-          field[rowOffset + c] = sampleTopoField(c * cellSize, y, time);
+          const cx = c * cellSize;
+          let value = sampleTopoField(cx, y, time);
+          if (hasRipples) {
+            value = Math.min(1, Math.max(0, value + sampleTopoRippleOffset(cx, screenY, nowMs, ripples)));
+          }
+          field[rowOffset + c] = value;
         }
       }
 
@@ -194,7 +215,21 @@ export function TopographicBg() {
       lastDrawTs = ts;
       time += dt * Z_SPEED;
       scrollOffset = computeTopoParallaxOffset(window.scrollY, width);
-      drawFrame();
+      drawFrame(ts);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (prefersReduced) return;
+      if (
+        e.target instanceof Element &&
+        e.target.closest('[role="dialog"], input, textarea, select')
+      ) {
+        return;
+      }
+      ripples.push({ x: e.clientX, y: e.clientY, startMs: performance.now() });
+      if (ripples.length > MAX_RIPPLES) {
+        ripples.shift();
+      }
     };
 
     const onVisibility = () => {
@@ -211,6 +246,7 @@ export function TopographicBg() {
     drawFrame();
 
     window.addEventListener('resize', onResize);
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
     if (!prefersReduced) {
@@ -219,6 +255,7 @@ export function TopographicBg() {
 
     return () => {
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('visibilitychange', onVisibility);
       if (rafId) window.cancelAnimationFrame(rafId);
     };

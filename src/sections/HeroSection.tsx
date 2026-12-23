@@ -3,44 +3,67 @@ import { Github, Instagram, Music2 } from 'lucide-react';
 import { Lanyard3D } from '../components/Lanyard3D';
 import { profile } from '../data/profile';
 import { useSoundFx } from '../hooks/useSoundFx';
+import { computeCipherText } from '../utils/motionHelpers';
 
 interface HeroSectionProps {
   onNavigateSection: (sectionId: string) => void;
+  heroReady?: boolean;
 }
 
-export function HeroSection({ onNavigateSection }: HeroSectionProps) {
+const ROLE_HOLD_MS = 2600;
+const DECODE_DURATION_MS = 320;
+
+export function HeroSection({ onNavigateSection, heroReady = true }: HeroSectionProps) {
   const { playClick, playHover } = useSoundFx();
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [typedText, setTypedText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [roleText, setRoleText] = useState(profile.roles[0]);
 
   useEffect(() => {
-    const currentRole = profile.roles[roleIndex % profile.roles.length];
-    let delay = isDeleting ? 34 : 68;
-
-    if (!isDeleting && typedText === currentRole) {
-      delay = 1650;
-    } else if (isDeleting && typedText === '') {
-      delay = 360;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || profile.roles.length <= 1) {
+      setRoleText(profile.roles[0]);
+      return;
     }
 
-    const timer = window.setTimeout(() => {
-      if (!isDeleting && typedText === currentRole) {
-        setIsDeleting(true);
-      } else if (isDeleting && typedText === '') {
-        setIsDeleting(false);
-        setRoleIndex((prev) => (prev + 1) % profile.roles.length);
-      } else {
-        setTypedText(
-          isDeleting
-            ? currentRole.slice(0, typedText.length - 1)
-            : currentRole.slice(0, typedText.length + 1)
-        );
-      }
-    }, delay);
+    let roleIdx = 0;
+    let frameTick = 0;
+    let holdTimer = 0;
+    let rafId = 0;
+    let cancelled = false;
 
-    return () => window.clearTimeout(timer);
-  }, [typedText, isDeleting, roleIndex]);
+    const scheduleNext = () => {
+      holdTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        const nextIdx = (roleIdx + 1) % profile.roles.length;
+        const target = profile.roles[nextIdx];
+        const startedAt = performance.now();
+
+        const step = (now: number) => {
+          if (cancelled) return;
+          const progress = Math.min(1, (now - startedAt) / DECODE_DURATION_MS);
+          frameTick += 1;
+          setRoleText(computeCipherText(target, progress, frameTick));
+
+          if (progress < 1) {
+            rafId = window.requestAnimationFrame(step);
+          } else {
+            roleIdx = nextIdx;
+            setRoleText(target);
+            scheduleNext();
+          }
+        };
+
+        rafId = window.requestAnimationFrame(step);
+      }, ROLE_HOLD_MS);
+    };
+
+    scheduleNext();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(holdTimer);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const renderSocialIcon = (id: 'github' | 'instagram' | 'tiktok') => {
     if (id === 'github') return <Github size={21} />;
@@ -55,7 +78,7 @@ export function HeroSection({ onNavigateSection }: HeroSectionProps) {
           <h1 className="hero-title hero-reveal">{profile.fullName}</h1>
 
           <div className="hero-typewriter hero-reveal" aria-live="polite">
-            <span>{typedText}</span>
+            <span>{roleText}</span>
             <span className="hero-typewriter-caret" aria-hidden="true" />
           </div>
 
@@ -113,7 +136,7 @@ export function HeroSection({ onNavigateSection }: HeroSectionProps) {
       </div>
 
       <div className="hero-lanyard-stage">
-        <Lanyard3D />
+        <Lanyard3D heroReady={heroReady} />
       </div>
     </section>
   );

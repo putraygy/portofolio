@@ -14,6 +14,7 @@ interface SoundContextValue {
   playClick: () => void;
   playHover: () => void;
   playTab: () => void;
+  playFlip: () => void;
   playSuccess: () => void;
 }
 
@@ -25,6 +26,7 @@ const SoundContext = createContext<SoundContextValue>({
   playClick: () => {},
   playHover: () => {},
   playTab: () => {},
+  playFlip: () => {},
   playSuccess: () => {},
 });
 
@@ -113,6 +115,11 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     playTone(440, 620, 0.09, 0.036, 'sine');
   }, [playTone]);
 
+  const playFlip = useCallback(() => {
+    playTone(320, 540, 0.09, 0.028, 'triangle');
+    playTone(540, 380, 0.07, 0.02, 'sine', 0.04);
+  }, [playTone]);
+
   const playSuccess = useCallback(() => {
     playTone(523.25, 523.25, 0.12, 0.04, 'sine', 0);
     playTone(659.25, 659.25, 0.14, 0.04, 'sine', 0.08);
@@ -142,7 +149,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 
   return (
     <SoundContext.Provider
-      value={{ muted, toggleMute, playClick, playHover, playTab, playSuccess }}
+      value={{ muted, toggleMute, playClick, playHover, playTab, playFlip, playSuccess }}
     >
       {children}
     </SoundContext.Provider>

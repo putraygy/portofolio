@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Preloader } from './components/Preloader';
 import { TopographicBg } from './components/TopographicBg';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
+import { MiniTerminal } from './components/MiniTerminal';
 import { HomePage } from './pages/HomePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import type { PortfolioTabKey } from './sections/ExperienceSection';
@@ -14,6 +17,20 @@ function getProjectSlugFromPath(pathname: string): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+function runWithViewTransition(update: () => void) {
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void) => unknown;
+  };
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReduced && typeof doc.startViewTransition === 'function') {
+    doc.startViewTransition(() => {
+      flushSync(update);
+    });
+    return;
+  }
+  update();
+}
+
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [activeTab, setActiveTab] = useState<PortfolioTabKey>('projects');
@@ -21,12 +38,24 @@ export default function App() {
     () => window.location.hash || undefined
   );
   const [preloaderLeaving, setPreloaderLeaving] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
 
   const { scrollTo } = useLenis();
   useCursorGlow();
 
   const handlePreloaderExitStart = useCallback(() => {
     setPreloaderLeaving(true);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setTerminalOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   useEffect(() => {
@@ -42,9 +71,11 @@ export default function App() {
 
   const handleOpenProject = useCallback((slug: string) => {
     const nextPath = `/project/${encodeURIComponent(slug)}`;
-    window.history.pushState({ fromPortfolio: true }, '', nextPath);
-    setPathname(nextPath);
-    setPendingHash(undefined);
+    runWithViewTransition(() => {
+      window.history.pushState({ fromPortfolio: true }, '', nextPath);
+      setPathname(nextPath);
+      setPendingHash(undefined);
+    });
   }, []);
 
   const handleNavigateSection = useCallback(
@@ -66,9 +97,11 @@ export default function App() {
   );
 
   const handleBackToPortfolio = useCallback(() => {
-    window.history.pushState({}, '', '/#Portofolio');
-    setPathname('/');
-    setPendingHash('#Portofolio');
+    runWithViewTransition(() => {
+      window.history.pushState({}, '', '/#Portofolio');
+      setPathname('/');
+      setPendingHash('#Portofolio');
+    });
   }, []);
 
   const handleScrollTop = useCallback(() => {
@@ -78,11 +111,13 @@ export default function App() {
   return (
     <SoundProvider>
       <Preloader onExitStart={handlePreloaderExitStart} />
+      <ScrollProgressBar />
       <TopographicBg />
 
       <div className="app-shell">
         <Navbar
           onNavigateSection={handleNavigateSection}
+          onOpenTerminal={() => setTerminalOpen(true)}
           isDetailPage={Boolean(projectSlug)}
         />
 
@@ -100,6 +135,14 @@ export default function App() {
           />
         )}
       </div>
+
+      <MiniTerminal
+        open={terminalOpen}
+        onClose={() => setTerminalOpen(false)}
+        onNavigateSection={handleNavigateSection}
+        onChangeTab={setActiveTab}
+        onOpenProject={handleOpenProject}
+      />
     </SoundProvider>
   );
 }

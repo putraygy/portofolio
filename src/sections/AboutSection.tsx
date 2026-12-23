@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, type FocusEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import { profile } from '../data/profile';
 import { useSoundFx } from '../hooks/useSoundFx';
 import { clamp } from '../utils/aboutReveal';
+import { triggerHaptic } from '../utils/haptics';
 
 interface AboutSectionProps {
   onNavigateSection: (sectionId: string) => void;
@@ -35,10 +36,13 @@ function renderParagraphWithLead(paragraph: string, highlight: string, isFirst: 
 }
 
 export function AboutSection({ onNavigateSection }: AboutSectionProps) {
-  const { playClick, playHover } = useSoundFx();
+  const { playClick, playHover, playFlip } = useSoundFx();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number>(0);
   const hoverRef = useRef<HoverState>({ active: false, x: 0, y: 0 });
+  const touchDownRef = useRef<{ x: number; y: number; ts: number } | null>(null);
+  const [touchMode, setTouchMode] = useState<'idle' | 'tap-on' | 'tap-off'>('idle');
+  const [touchHintDismissed, setTouchHintDismissed] = useState(false);
   const currentRef = useRef<RevealState>({
     x: 0,
     y: 0,
@@ -138,10 +142,10 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
         rimAlpha: hover.active ? 1 : 0,
       };
 
-      el.dataset.spiderMode = hover.active ? 'hover' : 'idle';
+      el.dataset.spiderMode = hover.active ? 'hover' : touchMode;
       scheduleAnimation();
     },
-    [scheduleAnimation]
+    [scheduleAnimation, touchMode]
   );
 
   useEffect(() => {
@@ -150,15 +154,28 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
 
     const readingObserver = new IntersectionObserver(
       ([entry]) => {
-        stage.classList.toggle('is-reading-focus', Boolean(entry?.isIntersecting));
+        const isVisible = Boolean(entry?.isIntersecting);
+        stage.classList.toggle('is-reading-focus', isVisible);
+        if (!isVisible) {
+          setTouchMode('idle');
+        }
       },
       { threshold: 0.45 }
     );
 
     readingObserver.observe(stage);
 
+    const mql = window.matchMedia('(max-width: 900px), (hover: none), (pointer: coarse)');
+    const onViewportChange = () => {
+      if (!mql.matches) {
+        setTouchMode('idle');
+      }
+    };
+    mql.addEventListener('change', onViewportChange);
+
     return () => {
       readingObserver.disconnect();
+      mql.removeEventListener('change', onViewportChange);
       stage.classList.remove('is-reading-focus');
       if (rafRef.current) {
         window.cancelAnimationFrame(rafRef.current);
@@ -167,8 +184,15 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
     };
   }, []);
 
+  const isTouchLikeViewport = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 900px), (hover: none), (pointer: coarse)').matches;
+
   const updateFromPointer = (e: PointerEvent<HTMLDivElement>, snapOrigin: boolean) => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || isTouchLikeViewport()) return;
+    if (touchMode !== 'idle') {
+      setTouchMode('idle');
+    }
     const el = stageRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -180,7 +204,30 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
     recomputeTarget(snapOrigin);
   };
 
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || isTouchLikeViewport()) {
+      touchDownRef.current = { x: e.clientX, y: e.clientY, ts: performance.now() };
+      return;
+    }
+    updateFromPointer(e, true);
+  };
+
+  const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if ((e.pointerType === 'mouse' && !isTouchLikeViewport()) || !touchDownRef.current) return;
+    const down = touchDownRef.current;
+    touchDownRef.current = null;
+    const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    const elapsed = performance.now() - down.ts;
+    if (dist < 14 && elapsed < 380) {
+      setTouchMode((prev) => (prev === 'tap-on' ? 'tap-off' : 'tap-on'));
+      setTouchHintDismissed(true);
+      playFlip();
+      triggerHaptic(12);
+    }
+  };
+
   const handlePointerLeave = () => {
+    touchDownRef.current = null;
     if (!hoverRef.current.active) return;
     hoverRef.current = { ...hoverRef.current, active: false };
     recomputeTarget(false);
@@ -231,13 +278,14 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
             <div
               ref={stageRef}
               className="about-portrait-stage"
-              data-spider-mode="idle"
+              data-spider-mode={touchMode}
               tabIndex={0}
               role="img"
               aria-label={`Potret interaktif ${profile.fullName} dengan efek reveal armor Iron Man Mark 85`}
               onPointerEnter={(e) => updateFromPointer(e, true)}
               onPointerMove={(e) => updateFromPointer(e, false)}
-              onPointerDown={(e) => updateFromPointer(e, true)}
+              onPointerDown={handlePointerDown}
+              onPointerUp={handlePointerUp}
               onPointerLeave={handlePointerLeave}
               onPointerCancel={handlePointerLeave}
               onFocus={handleFocus}
@@ -265,6 +313,12 @@ export function AboutSection({ onNavigateSection }: AboutSectionProps) {
                 }}
               />
             </div>
+            <span
+              className={`about-portrait-hint${touchHintDismissed ? ' is-hidden' : ''}`}
+              aria-hidden="true"
+            >
+              Tap foto
+            </span>
           </div>
 
           <div className="about-bio">

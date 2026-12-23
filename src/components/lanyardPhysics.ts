@@ -432,3 +432,36 @@ export function stepLanyardPhysics(state: LanyardPhysicsState, dt: number): void
     state.accumulator = 0;
   }
 }
+
+export function applyLanyardImpulse(
+  state: LanyardPhysicsState,
+  vx: number,
+  vy: number,
+  angVelY = 0
+): void {
+  if (state.reducedMotion || state.isDragging) return;
+  if (!Number.isFinite(vx) || !Number.isFinite(vy) || !Number.isFinite(angVelY)) return;
+
+  const cvx = Math.min(8, Math.max(-8, vx));
+  const cvy = Math.min(6, Math.max(-6, vy));
+  const cang = Math.min(6, Math.max(-6, angVelY));
+
+  state.cardVel.x += cvx;
+  state.cardVel.y += cvy;
+  state.cardAngVel.y += cang;
+  state.nodeVel[3].x += cvx * 0.35;
+  state.nodeVel[3].y += cvy * 0.2;
+}
+
+export function computeScrollSwayImpulse(deltaScrollY: number, dtMs: number): number {
+  if (
+    !Number.isFinite(deltaScrollY) ||
+    !Number.isFinite(dtMs) ||
+    dtMs <= 0 ||
+    Math.abs(deltaScrollY) < 2
+  ) {
+    return 0;
+  }
+  const scaled = (deltaScrollY / Math.max(dtMs, 8)) * 0.16;
+  return Math.min(1.6, Math.max(-1.6, scaled));
+}

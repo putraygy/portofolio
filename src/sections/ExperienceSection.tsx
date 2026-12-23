@@ -1,8 +1,8 @@
 import { GlassFolder } from '../components/GlassFolder';
 import { educationList, experienceList, type TimelineEntry } from '../data/experience';
-import { achievements, certificates, projects } from '../data/portfolio';
+import { certificates, projects } from '../data/portfolio';
 
-export type PortfolioTabKey = 'projects' | 'certificates' | 'achievements' | 'tech';
+export type PortfolioTabKey = 'projects' | 'certificates' | 'tech';
 
 interface ExperienceSectionProps {
   onOpenPortfolioTab: (tab: PortfolioTabKey) => void;
@@ -51,7 +51,7 @@ export function ExperienceSection({ onOpenPortfolioTab }: ExperienceSectionProps
           </div>
         </div>
 
-        {/* 3 Interactive Archive Folders */}
+        {/* 2 Interactive Archive Folders */}
         <div className="experience-stats">
           <GlassFolder
             label="Projects"
@@ -64,12 +64,6 @@ export function ExperienceSection({ onOpenPortfolioTab }: ExperienceSectionProps
             count={certificates.length}
             previews={certificates.map((c) => c.image)}
             onOpen={() => onOpenPortfolioTab('certificates')}
-          />
-          <GlassFolder
-            label="Awards"
-            count={achievements.length}
-            previews={achievements.map((a) => a.image)}
-            onOpen={() => onOpenPortfolioTab('achievements')}
           />
         </div>
       </div>

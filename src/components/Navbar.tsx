@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { Menu, Terminal, Volume2, VolumeX, X } from 'lucide-react';
 import { LiquidGlass } from './LiquidGlass';
 import { profile } from '../data/profile';
 import { useSoundFx } from '../hooks/useSoundFx';
@@ -13,10 +13,11 @@ const NAV_ITEMS = [
 
 interface NavbarProps {
   onNavigateSection: (sectionId: string) => void;
+  onOpenTerminal: () => void;
   isDetailPage: boolean;
 }
 
-export function Navbar({ onNavigateSection, isDetailPage }: NavbarProps) {
+export function Navbar({ onNavigateSection, onOpenTerminal, isDetailPage }: NavbarProps) {
   const { muted, toggleMute, playClick, playHover } = useSoundFx();
   const [activeId, setActiveId] = useState<string>('Home');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -113,6 +114,19 @@ export function Navbar({ onNavigateSection, isDetailPage }: NavbarProps) {
 
         <button
           type="button"
+          className="navbar-icon-btn"
+          onClick={() => {
+            playClick();
+            onOpenTerminal();
+          }}
+          aria-label="Buka terminal interaktif"
+          title="Terminal (Ctrl+K)"
+        >
+          <Terminal size={18} />
+        </button>
+
+        <button
+          type="button"
           className={`navbar-icon-btn ${muted ? 'is-muted' : ''}`}
           onClick={toggleMute}
           aria-label={muted ? 'Aktifkan suara' : 'Matikan suara'}
@@ -134,6 +148,18 @@ export function Navbar({ onNavigateSection, isDetailPage }: NavbarProps) {
         </button>
 
         <div className="navbar-mobile-actions">
+          <button
+            type="button"
+            className="navbar-icon-btn"
+            onClick={() => {
+              playClick();
+              setMobileOpen(false);
+              onOpenTerminal();
+            }}
+            aria-label="Buka terminal interaktif"
+          >
+            <Terminal size={17} />
+          </button>
           <button
             type="button"
             className={`navbar-icon-btn ${muted ? 'is-muted' : ''}`}

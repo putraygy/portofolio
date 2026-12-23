@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useSoundFx } from '../hooks/useSoundFx';
+import { triggerHaptic } from '../utils/haptics';
 import { computeFolderTilt } from '../utils/motionHelpers';
 
 interface GlassFolderProps {
@@ -22,6 +23,24 @@ export function GlassFolder({
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     return prefersReduced || typeof IntersectionObserver === 'undefined';
   });
+  const [peeking, setPeeking] = useState(false);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const isTouchOrNarrow = window.matchMedia(
+      '(hover: none), (pointer: coarse), (max-width: 767px)'
+    ).matches;
+    if (!isTouchOrNarrow) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setPeeking(Boolean(entry?.isIntersecting)),
+      { rootMargin: '-25% 0px -25% 0px', threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (entered) return;
@@ -78,12 +97,14 @@ export function GlassFolder({
       type="button"
       className="gf-root"
       data-entered={entered ? 'true' : 'false'}
+      data-peek={peeking ? 'true' : 'false'}
       onMouseEnter={playHover}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerReset}
       onPointerCancel={handlePointerReset}
       onClick={() => {
         playClick();
+        triggerHaptic(10);
         onOpen();
       }}
       aria-label={`Buka ${label} (${count})`}

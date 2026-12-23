@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
+  Check,
+  Copy,
   Github,
   Heart,
   ImagePlus,
@@ -9,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { profile } from '../data/profile';
+import { triggerHaptic } from '../utils/haptics';
 import {
   addComment,
   formatRelativeTimeId,
@@ -52,6 +55,8 @@ export function ContactSection() {
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+  const [emailCopied, setEmailCopied] = useState(false);
+  const copyTimerRef = useRef<number>(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadComments = async () => {
@@ -76,6 +81,37 @@ export function ContactSection() {
       if (avatarPreview) URL.revokeObjectURL(avatarPreview);
     };
   }, [avatarPreview]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(profile.email);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = profile.email;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setEmailCopied(true);
+      playSuccess();
+      triggerHaptic(10);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setEmailCopied(false), 2200);
+    } catch {
+      // Clipboard blocked; mailto link remains available beside button
+    }
+  };
 
   const handleContactSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -280,10 +316,22 @@ export function ContactSection() {
             </form>
 
             <div className="contact-socials-divider">
-              <a href={`mailto:${profile.email}`} className="contact-email-link" onMouseEnter={playHover}>
-                <Mail size={18} />
-                <span>{profile.email}</span>
-              </a>
+              <div className="contact-email-row">
+                <a href={`mailto:${profile.email}`} className="contact-email-link" onMouseEnter={playHover}>
+                  <Mail size={18} />
+                  <span>{profile.email}</span>
+                </a>
+                <button
+                  type="button"
+                  className={`contact-copy-btn${emailCopied ? ' is-copied' : ''}`}
+                  aria-label="Salin alamat email"
+                  onMouseEnter={playHover}
+                  onClick={() => void handleCopyEmail()}
+                >
+                  {emailCopied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                  <span>{emailCopied ? 'Disalin' : 'Salin'}</span>
+                </button>
+              </div>
               <div className="contact-social-cards">
                 {profile.socials.map((s) => {
                   const isPlaceholder = s.url === '#';

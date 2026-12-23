@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { profile } from '../data/profile';
+import { useSoundFx } from '../hooks/useSoundFx';
+import { triggerHaptic } from '../utils/haptics';
 import {
+  applyLanyardImpulse,
+  computeScrollSwayImpulse,
   createLanyardPhysics,
   endDrag,
   getStrapTwistAngle,
@@ -10,6 +14,7 @@ import {
   startDrag,
   stepLanyardPhysics,
   triggerFlip,
+  type LanyardPhysicsState,
 } from './lanyardPhysics';
 import { createLanyardQrMatrix, getLanyardQrTarget } from './lanyardQr';
 
@@ -732,10 +737,33 @@ function createRibbonBufferGeometry(segs: number, cross: number): THREE.BufferGe
  * with coupled rigid-body + 5-node strap pendulum physics, full-hero drag,
  * and click-to-flip 180° back view.
  */
-export function Lanyard3D() {
+interface Lanyard3DProps {
+  heroReady?: boolean;
+}
+
+export function Lanyard3D({ heroReady = true }: Lanyard3DProps) {
+  const { playFlip } = useSoundFx();
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const physicsRef = useRef<LanyardPhysicsState | null>(null);
+  const playFlipRef = useRef(playFlip);
+  const entrancePlayedRef = useRef(false);
   const [dragging, setDragging] = useState(false);
+  const [interacted, setInteracted] = useState(false);
+
+  useEffect(() => {
+    playFlipRef.current = playFlip;
+  }, [playFlip]);
+
+  useEffect(() => {
+    if (!heroReady || entrancePlayedRef.current || !physicsRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      entrancePlayedRef.current = true;
+      return;
+    }
+    entrancePlayedRef.current = true;
+    applyLanyardImpulse(physicsRef.current, 3.2, -0.8, 1.8);
+  }, [heroReady]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -957,6 +985,11 @@ export function Lanyard3D() {
       clampLocalOffset: CLAMP_LOCAL_OFFSET,
       reducedMotion: prefersReduced,
     });
+    physicsRef.current = physics;
+    if (heroReady && !entrancePlayedRef.current && !prefersReduced) {
+      entrancePlayedRef.current = true;
+      applyLanyardImpulse(physics, 3.2, -0.8, 1.8);
+    }
 
     let isMobileMode = window.innerWidth <= 900;
 
@@ -1152,6 +1185,8 @@ export function Lanyard3D() {
       maxMoveDist = 0;
       downTime = performance.now();
       setDragging(true);
+      setInteracted(true);
+      triggerHaptic(8);
 
       canvas.style.pointerEvents = 'auto';
       canvas.style.cursor = 'grabbing';
@@ -1192,6 +1227,9 @@ export function Lanyard3D() {
       const maxTapDist = e.pointerType === 'touch' ? 18 : 6;
       if (allowFlip && gestureDist < maxTapDist && elapsedMs < 400) {
         triggerFlip(physics);
+        setInteracted(true);
+        playFlipRef.current();
+        triggerHaptic(10);
       }
 
       const stillHit = e.pointerType === 'mouse' && hitTest(e.clientX, e.clientY) !== null;
@@ -1239,8 +1277,16 @@ export function Lanyard3D() {
 
     let rafId = 0;
     let lastTime = performance.now();
+    let isInView = true;
+    let isTabVisible = !document.hidden;
+    let lastScrollY = window.scrollY;
+    let lastScrollTs = performance.now();
 
     const animate = (now: number) => {
+      if (disposed || !isInView || !isTabVisible) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
@@ -1254,18 +1300,71 @@ export function Lanyard3D() {
       rafId = window.requestAnimationFrame(animate);
     };
 
+    const syncLoop = () => {
+      const shouldRun = !disposed && isInView && isTabVisible;
+      if (shouldRun && !rafId) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(animate);
+      } else if (!shouldRun && rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isInView = Boolean(entry?.isIntersecting);
+              if (isInView) {
+                lastScrollY = window.scrollY;
+                lastScrollTs = performance.now();
+              }
+              syncLoop();
+            },
+            { threshold: 0 }
+          )
+        : null;
+    io?.observe(wrap);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      syncLoop();
+    };
+
+    const onWindowScroll = () => {
+      const now = performance.now();
+      const nextY = window.scrollY;
+      const deltaY = nextY - lastScrollY;
+      const dtMs = now - lastScrollTs;
+      lastScrollY = nextY;
+      lastScrollTs = now;
+      if (!isInView || !isTabVisible || isDraggingLocal || prefersReduced) return;
+      const sway = computeScrollSwayImpulse(deltaY, dtMs);
+      if (sway !== 0) {
+        applyLanyardImpulse(physics, sway, 0, 0);
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+
     cardGroup.position.copy(physics.cardPos);
     cardGroup.quaternion.copy(physics.cardQuat);
     updateStrapRibbon();
     renderer.render(scene, camera);
-    rafId = window.requestAnimationFrame(animate);
+    syncLoop();
 
     return () => {
       disposed = true;
+      physicsRef.current = null;
       portraitImg.onload = null;
       logoImg.onload = null;
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      io?.disconnect();
       ro.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('scroll', onWindowScroll);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onWindowPointerMove, { capture: true });
       window.removeEventListener('pointerup', onPointerUp);
@@ -1303,6 +1402,12 @@ export function Lanyard3D() {
       aria-label="Kartu identitas 3D interaktif yang bisa ditarik, diayunkan, dan diklik untuk dibalik"
     >
       <canvas ref={canvasRef} className="lanyard-canvas" />
+      <span
+        className={`lanyard-hint${interacted ? ' is-hidden' : ''}`}
+        aria-hidden="true"
+      >
+        Geser atau tap kartu
+      </span>
     </div>
   );
 }

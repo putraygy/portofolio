@@ -233,7 +233,7 @@ export function HomePage({
   return (
     <div ref={containerRef} className="home-page-container">
       <main>
-        <HeroSection onNavigateSection={onNavigateSection} />
+        <HeroSection onNavigateSection={onNavigateSection} heroReady={heroReady} />
         <AboutSection onNavigateSection={onNavigateSection} />
         <ExperienceSection onOpenPortfolioTab={handleOpenPortfolioTab} />
         <SpotifySection />
