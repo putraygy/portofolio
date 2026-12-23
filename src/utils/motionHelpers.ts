@@ -10,6 +10,43 @@ export function computePreloaderScale(loaded: number, total: number): number {
   return clampValue(loaded / total, 0, 1);
 }
 
+export function stepPreloaderProgress(
+  current: number,
+  target: number,
+  elapsedMs: number,
+  dtMs: number,
+  minDurationMs = 950
+): number {
+  const cur = clampValue(current, 0, 100);
+  if (!Number.isFinite(target) || !Number.isFinite(elapsedMs) || !Number.isFinite(dtMs)) {
+    return cur;
+  }
+  const tgt = clampValue(target, 0, 100);
+  const dt = clampValue(dtMs, 0, 50);
+  const dur = Number.isFinite(minDurationMs) && minDurationMs > 0 ? minDurationMs : 950;
+  const t = clampValue(elapsedMs / dur, 0, 1);
+
+  // Quadratic ease-in-out envelope (0 -> 1)
+  const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  // Hold below 100% until real assets/fonts settle; unlock full sweep once ready
+  const ceiling = tgt >= 100 ? 100 : Math.min(92, Math.max(tgt, 86));
+  const goal = Math.min(ceiling, eased * 100);
+
+  if (goal <= cur) {
+    return cur;
+  }
+
+  const alpha = 1 - Math.exp(-0.018 * dt);
+  const next = cur + (goal - cur) * alpha;
+
+  if (tgt >= 100 && t >= 1 && 100 - next < 0.35) {
+    return 100;
+  }
+
+  return clampValue(next, cur, 100);
+}
+
 export interface FolderTiltResult {
   px: number;
   py: number;

@@ -267,6 +267,7 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   padding: 32px;
+  will-change: transform, opacity;
   transition:
     transform 700ms var(--ease-curtain),
     opacity 450ms ease-out 220ms;
@@ -313,6 +314,7 @@ textarea:focus-visible {
 .welcome-screen-status {
   font-family: var(--font-mono);
   font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
   color: var(--col-subtle);
   letter-spacing: 0.04em;
 }
@@ -332,7 +334,7 @@ textarea:focus-visible {
   background-color: var(--col-blue);
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 120ms linear;
+  will-change: transform;
 }
 
 /* ==========================================================================

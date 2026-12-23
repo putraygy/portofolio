@@ -27,6 +27,13 @@ const MIME_TYPES: Record<string, string> = {
 describe('m3-motion-choreography: motionHelpers pure math utilities', () => {
   let helpers: {
     computePreloaderScale: (loaded: number, total: number) => number;
+    stepPreloaderProgress: (
+      current: number,
+      target: number,
+      elapsedMs: number,
+      dtMs: number,
+      minDurationMs?: number
+    ) => number;
     computeFolderTilt: (
       clientX: number,
       clientY: number,
@@ -64,6 +71,54 @@ describe('m3-motion-choreography: motionHelpers pure math utilities', () => {
     assert.equal(helpers.computePreloaderScale(2, -5), 0);
     assert.equal(helpers.computePreloaderScale(Number.NaN, 4), 0);
     assert.equal(helpers.computePreloaderScale(2, Number.NaN), 0);
+  });
+
+  it('stepPreloaderProgress sweeps smoothly 0->100, holds when slow, and guards invalid inputs', () => {
+    // 1. Fast load: simulates 60fps frames with target=100
+    const dt = 16.67;
+    let cur = 0;
+    let elapsed = 0;
+    let maxStep = 0;
+    let frames = 0;
+
+    while (cur < 100 && frames < 120) {
+      elapsed += dt;
+      const next = helpers.stepPreloaderProgress(cur, 100, elapsed, dt, 950);
+      assert.ok(next >= cur, `Progress must be monotonic: ${next} < ${cur}`);
+      assert.ok(next <= 100, `Progress must not exceed 100: ${next}`);
+      maxStep = Math.max(maxStep, next - cur);
+      cur = next;
+      frames += 1;
+    }
+
+    assert.equal(cur, 100, 'Expected fast load sweep to reach exact 100');
+    assert.ok(frames <= 75, `Expected sweep to finish within ~1.25s, took ${frames} frames`);
+    assert.ok(maxStep <= 10, `Expected smooth single-frame step <= 10, got ${maxStep}`);
+
+    // 2. Slow load: holds below 100 (<= 92) even past minDurationMs, then glides to 100
+    let slowCur = 0;
+    let slowElapsed = 0;
+    for (let i = 0; i < 120; i += 1) {
+      slowElapsed += dt;
+      const next = helpers.stepPreloaderProgress(slowCur, 25, slowElapsed, dt, 950);
+      assert.ok(next >= slowCur, `Slow progress must not regress: ${next} < ${slowCur}`);
+      assert.ok(next <= 92, `Slow progress must hold <= 92 while target=25, got ${next}`);
+      slowCur = next;
+    }
+    assert.ok(slowCur > 80 && slowCur <= 92, `Expected slow progress near hold ceiling, got ${slowCur}`);
+
+    let releaseFrames = 0;
+    while (slowCur < 100 && releaseFrames < 60) {
+      slowElapsed += dt;
+      slowCur = helpers.stepPreloaderProgress(slowCur, 100, slowElapsed, dt, 950);
+      releaseFrames += 1;
+    }
+    assert.equal(slowCur, 100, 'Expected slow progress to reach 100 once target unlocks');
+
+    // 3. Invalid input guards
+    assert.equal(helpers.stepPreloaderProgress(40, 100, 500, 0), 40);
+    assert.equal(helpers.stepPreloaderProgress(40, Number.NaN, 500, 16), 40);
+    assert.equal(helpers.stepPreloaderProgress(Number.NaN, -10, -50, -5), 0);
   });
 
   it('computeFolderTilt normalizes center/corners, clamps out-of-bounds, and guards zero rects', () => {
