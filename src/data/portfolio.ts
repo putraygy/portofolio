@@ -10,13 +10,20 @@ export type TechIconKey =
   | 'react'
   | 'typescript'
   | 'git'
-  | 'github';
+  | 'github'
+  | 'nextjs'
+  | 'tailwind'
+  | 'prisma'
+  | 'supabase'
+  | 'vercel'
+  | 'github-actions';
 
 export interface ProjectItem {
   slug: string;
   title: string;
   category: string;
   year: string;
+  isPrivate?: boolean;
   shortSummary: string;
   fullDescription: string;
   features: string[];
@@ -55,6 +62,27 @@ export interface TechStackItem {
 }
 
 export const projects: ProjectItem[] = [
+  {
+    slug: 'suryakas',
+    title: 'SuryaKas',
+    category: 'Internal App',
+    year: '2026',
+    isPrivate: true,
+    shortSummary:
+      'Full-stack accounting workspace internal untuk pencatatan keuangan, manajemen periode fiskal, dan kontrol akses berbasis role (OWNER & AKUNTAN) dengan sistem backup database otomatis.',
+    fullDescription:
+      'SuryaKas adalah aplikasi web akuntansi internal yang dibangun untuk mendukung operasional pencatatan keuangan secara aman dan terstruktur. Dilengkapi autentikasi berbasis role, validasi form berbahasa Indonesia, pengelolaan tahun fiskal (12 periode), rate limiting login melalui Vercel Firewall, serta otomasi backup database PostgreSQL ke Google Drive menggunakan GitHub Actions dan rclone.',
+    features: [
+      'Role-Based Access Control (OWNER & AKUNTAN)',
+      'Vercel Firewall sign-in rate limiting (20 req/60s per IP)',
+      'Automated DB backup pipeline (GitHub Actions + rclone ke Google Drive)',
+      'Responsive mobile UI dengan drawer navigation dan validasi form lokal',
+    ],
+    techStack: ['nextjs', 'typescript', 'tailwind', 'prisma', 'supabase', 'vercel', 'github-actions'],
+    image: '/assets/project-suryakas.png',
+    liveUrl: '',
+    repoUrl: '',
+  },
   {
     slug: 'ud-surya-grafika-company-profile',
     title: 'UD. Surya Grafika: Company Profile Website',
@@ -202,6 +230,54 @@ export const techStack: TechStackItem[] = [
     color: '#f0f0ff',
     usageId: 'Penyimpanan repositori proyek dan alur auto-deploy ke Vercel dari branch utama.',
     usageEn: 'Repository hosting and automated Vercel deployment pipeline from the main branch.',
+  },
+  {
+    key: 'nextjs',
+    name: 'Next.js',
+    category: 'Full-Stack',
+    color: '#f0f0ff',
+    usageId: 'Membangun aplikasi web full-stack internal SuryaKas dengan App Router dan server-side rendering.',
+    usageEn: 'Building the internal SuryaKas full-stack web app with App Router and server-side rendering.',
+  },
+  {
+    key: 'tailwind',
+    name: 'Tailwind CSS',
+    category: 'Styling',
+    color: '#38bdf8',
+    usageId: 'Menyusun antarmuka responsif dan drawer navigation mobile di aplikasi internal SuryaKas.',
+    usageEn: 'Building responsive layouts and mobile drawer navigation in the internal SuryaKas app.',
+  },
+  {
+    key: 'prisma',
+    name: 'Prisma',
+    category: 'ORM',
+    color: '#818cf8',
+    usageId: 'Mengelola skema, migrasi, dan query PostgreSQL secara type-safe di aplikasi akuntansi internal.',
+    usageEn: 'Managing PostgreSQL schemas, migrations, and type-safe queries in the internal accounting app.',
+  },
+  {
+    key: 'supabase',
+    name: 'Supabase',
+    category: 'Backend / DB',
+    color: '#10b981',
+    usageId: 'Database PostgreSQL, Storage, dan RLS untuk portofolio ini serta backend database SuryaKas.',
+    usageEn: 'PostgreSQL database, Storage, and RLS for this portfolio and the SuryaKas backend database.',
+  },
+  {
+    key: 'vercel',
+    name: 'Vercel',
+    category: 'Deployment',
+    color: '#f0f0ff',
+    usageId: 'Hosting produksi, auto-deploy dari GitHub, dan rate limiting login melalui Vercel Firewall.',
+    usageEn: 'Production hosting, GitHub auto-deploys, and sign-in rate limiting via Vercel Firewall.',
+  },
+  {
+    key: 'github-actions',
+    name: 'GitHub Actions',
+    category: 'CI / Automation',
+    color: '#60a5fa',
+    usageId: 'Menjalankan pipeline backup otomatis database PostgreSQL ke Google Drive menggunakan rclone.',
+    usageEn: 'Running automated PostgreSQL database backup pipelines to Google Drive via rclone.',
   },
 ];
 

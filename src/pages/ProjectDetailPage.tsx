@@ -96,6 +96,11 @@ export function ProjectDetailPage({ slug, onBack }: ProjectDetailPageProps) {
           <div className="detail-info">
             <div className="detail-badges">
               <span className="detail-badge">{category}</span>
+              {project.isPrivate && (
+                <span className="detail-badge detail-badge--private">
+                  {copy.detail.privateBadge}
+                </span>
+              )}
               <span className="detail-badge">{project.year}</span>
             </div>
 
@@ -130,32 +135,34 @@ export function ProjectDetailPage({ slug, onBack }: ProjectDetailPageProps) {
               </div>
             </div>
 
-            <div className="detail-actions">
-              <a
-                href={project.liveUrl}
-                target={project.liveUrl === '#' ? undefined : '_blank'}
-                rel={project.liveUrl === '#' ? undefined : 'noreferrer'}
-                aria-disabled={project.liveUrl === '#' ? true : undefined}
-                className={`btn-primary${project.liveUrl === '#' ? ' is-placeholder' : ''}`}
-                onMouseEnter={playHover}
-                onClick={project.liveUrl === '#' ? (e) => e.preventDefault() : undefined}
-              >
-                {project.liveUrl === '#' ? copy.detail.liveDemoSoon : copy.detail.liveDemo}
-                {project.liveUrl !== '#' && <ExternalLink size={16} />}
-              </a>
-              <a
-                href={project.repoUrl}
-                target={project.repoUrl === '#' ? undefined : '_blank'}
-                rel={project.repoUrl === '#' ? undefined : 'noreferrer'}
-                aria-disabled={project.repoUrl === '#' ? true : undefined}
-                className={`btn-secondary${project.repoUrl === '#' ? ' is-placeholder' : ''}`}
-                onMouseEnter={playHover}
-                onClick={project.repoUrl === '#' ? (e) => e.preventDefault() : undefined}
-              >
-                {project.repoUrl === '#' ? copy.detail.sourceCodeSoon : copy.detail.sourceCode}
-                {project.repoUrl !== '#' && <ExternalLink size={16} />}
-              </a>
-            </div>
+            {!project.isPrivate && (
+              <div className="detail-actions">
+                <a
+                  href={project.liveUrl}
+                  target={project.liveUrl === '#' ? undefined : '_blank'}
+                  rel={project.liveUrl === '#' ? undefined : 'noreferrer'}
+                  aria-disabled={project.liveUrl === '#' ? true : undefined}
+                  className={`btn-primary${project.liveUrl === '#' ? ' is-placeholder' : ''}`}
+                  onMouseEnter={playHover}
+                  onClick={project.liveUrl === '#' ? (e) => e.preventDefault() : undefined}
+                >
+                  {project.liveUrl === '#' ? copy.detail.liveDemoSoon : copy.detail.liveDemo}
+                  {project.liveUrl !== '#' && <ExternalLink size={16} />}
+                </a>
+                <a
+                  href={project.repoUrl}
+                  target={project.repoUrl === '#' ? undefined : '_blank'}
+                  rel={project.repoUrl === '#' ? undefined : 'noreferrer'}
+                  aria-disabled={project.repoUrl === '#' ? true : undefined}
+                  className={`btn-secondary${project.repoUrl === '#' ? ' is-placeholder' : ''}`}
+                  onMouseEnter={playHover}
+                  onClick={project.repoUrl === '#' ? (e) => e.preventDefault() : undefined}
+                >
+                  {project.repoUrl === '#' ? copy.detail.sourceCodeSoon : copy.detail.sourceCode}
+                  {project.repoUrl !== '#' && <ExternalLink size={16} />}
+                </a>
+              </div>
+            )}
           </div>
 
           <div className="detail-preview-card skeleton-image">

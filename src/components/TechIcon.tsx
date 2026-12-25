@@ -1,16 +1,22 @@
 import {
   Atom,
   Code2,
+  Database,
   FileCode2,
   GitBranch,
   Github,
   Globe,
+  Layers,
   Lock,
   Network,
+  Palette,
+  Play,
   Radar,
   Shield,
   Terminal,
+  Triangle,
   Workflow,
+  Zap,
 } from 'lucide-react';
 import type { TechIconKey } from '../data/portfolio';
 
@@ -47,5 +53,17 @@ export function TechIcon({ name, color, size = 28 }: TechIconProps) {
       return <GitBranch {...props} />;
     case 'github':
       return <Github {...props} />;
+    case 'nextjs':
+      return <Layers {...props} />;
+    case 'tailwind':
+      return <Palette {...props} />;
+    case 'prisma':
+      return <Database {...props} />;
+    case 'supabase':
+      return <Zap {...props} />;
+    case 'vercel':
+      return <Triangle {...props} />;
+    case 'github-actions':
+      return <Play {...props} />;
   }
 }

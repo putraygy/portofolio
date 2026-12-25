@@ -120,6 +120,7 @@ export function PortfolioSection({
     tabs.findIndex((t) => t.key === activeTab)
   );
   const isSingleProject = projects.length === 1;
+  const isTwoProjects = projects.length === 2;
   const selectedTech = selectedTechKey ? techMap[selectedTechKey] : null;
 
   return (
@@ -160,7 +161,9 @@ export function PortfolioSection({
         {/* Tab Panels */}
         <div ref={panelRef}>
           {activeTab === 'projects' && (
-            <div className={`portfolio-panel-root projects-grid${isSingleProject ? ' projects-grid--single' : ''}`}>
+            <div
+              className={`portfolio-panel-root projects-grid${isSingleProject ? ' projects-grid--single' : isTwoProjects ? ' projects-grid--two' : ''}`}
+            >
               {projects.map((proj) => {
                 const tr = lang === 'en' ? PROJECTS_EN[proj.slug] : undefined;
                 const category = tr?.category ?? proj.category;
@@ -178,23 +181,21 @@ export function PortfolioSection({
                     <div className="project-card-body">
                       <h3 className="project-card-title">{proj.title}</h3>
                       <p className="project-card-summary">{shortSummary}</p>
-                      {isSingleProject && (
-                        <div className="project-card-tech" aria-label={copy.portfolio.techListAria}>
-                          {proj.techStack.map((key) => {
-                            const tech = techMap[key];
-                            return (
-                              <span key={key} className="project-card-tech-chip">
-                                <TechIcon name={key} color={tech.color} size={16} />
-                                <span>{tech.name}</span>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
+                      <div className="project-card-tech" aria-label={copy.portfolio.techListAria}>
+                        {proj.techStack.map((key) => {
+                          const tech = techMap[key];
+                          return (
+                            <span key={key} className="project-card-tech-chip">
+                              <TechIcon name={key} color={tech.color} size={16} />
+                              <span>{tech.name}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
                       <div className="project-card-footer">
                         <span className="project-card-year">{proj.year}</span>
                         <div className="project-card-actions">
-                          {isSingleProject && proj.liveUrl !== '#' && (
+                          {!proj.isPrivate && Boolean(proj.liveUrl) && proj.liveUrl !== '#' && (
                             <a
                               href={proj.liveUrl}
                               target="_blank"

@@ -125,6 +125,15 @@ describe('m0-bootstrap: Built SPA & Vercel rewrite smoke (dist/)', () => {
     const projImgRes = await fetch(`${baseUrl}/assets/project-surya-grafika.png`);
     assert.equal(projImgRes.status, 200);
     assert.match(projImgRes.headers.get('content-type') ?? '', /^image\/png/);
+
+    const suryaKasRouteRes = await fetch(`${baseUrl}/project/suryakas`);
+    assert.equal(suryaKasRouteRes.status, 200);
+    const suryaKasHtml = await suryaKasRouteRes.text();
+    assert.match(suryaKasHtml, /<div id="root">/);
+
+    const suryaKasImgRes = await fetch(`${baseUrl}/assets/project-suryakas.png`);
+    assert.equal(suryaKasImgRes.status, 200);
+    assert.match(suryaKasImgRes.headers.get('content-type') ?? '', /^image\/png/);
   });
 });
 
@@ -141,6 +150,12 @@ describe('m0-bootstrap: Portfolio data & asset integrity', () => {
       }
     }
     assert.equal(techStack.length, Object.keys(techMap).length);
+
+    const suryaKas = projects.find((p) => p.slug === 'suryakas');
+    assert.ok(suryaKas, 'suryakas project must exist');
+    assert.equal(suryaKas.isPrivate, true);
+    assert.equal(suryaKas.liveUrl, '');
+    assert.equal(suryaKas.repoUrl, '');
   });
 
   it('references existing local asset files under public/', () => {

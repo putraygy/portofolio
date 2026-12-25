@@ -100,6 +100,7 @@ export interface UiCopy {
     liveDemoSoon: string;
     sourceCode: string;
     sourceCodeSoon: string;
+    privateBadge: string;
   };
   contact: {
     heading: string;
@@ -179,6 +180,19 @@ export const EXPERIENCE_EN: Record<string, ExperienceTranslation> = {
 };
 
 export const PROJECTS_EN: Record<string, ProjectTranslation> = {
+  suryakas: {
+    category: 'Internal App',
+    shortSummary:
+      'Internal full-stack accounting workspace for financial bookkeeping, fiscal period management, and role-based access control (OWNER & ACCOUNTANT) with automated database backups.',
+    fullDescription:
+      'SuryaKas is an internal accounting web application built for structured financial operations. It includes role-based authentication, localized Indonesian form validation, 12-period fiscal year management, login rate limiting via Vercel Firewall, and automated PostgreSQL database backups to Google Drive using GitHub Actions and rclone.',
+    features: [
+      'Role-Based Access Control (OWNER & ACCOUNTANT)',
+      'Vercel Firewall sign-in rate limiting (20 req/60s per IP)',
+      'Automated DB backup pipeline (GitHub Actions + rclone to Google Drive)',
+      'Responsive mobile UI with drawer navigation and localized form validation',
+    ],
+  },
   'ud-surya-grafika-company-profile': {
     category: 'Web Development',
     shortSummary:
@@ -287,6 +301,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       liveDemoSoon: 'Live Demo (Menyusul)',
       sourceCode: 'Source Code',
       sourceCodeSoon: 'Source Code (Menyusul)',
+      privateBadge: 'Private',
     },
     contact: {
       heading: 'Hubungi Saya',
@@ -427,6 +442,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       liveDemoSoon: 'Live Demo (Soon)',
       sourceCode: 'Source Code',
       sourceCodeSoon: 'Source Code (Soon)',
+      privateBadge: 'Private',
     },
     contact: {
       heading: 'Contact Me',
