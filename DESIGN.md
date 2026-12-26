@@ -3,49 +3,53 @@
 Referensi arsitektur & visual utama: `https://www.alfari.my.id/` (diadaptasi menjadi kode modular dengan data **Dewa Putu Putra Adnyana**).
 
 ## 1. Color Palette (`src/styles/tokens.css`)
-Token di bawah dirujuk langsung dari audit `https://www.alfari.my.id/` (dark-only, tanpa light toggle):
+Palet **Warm Charcoal & Editorial** (dark-only, tanpa light toggle, tanpa dark-navy/electric-blue neon):
 
 - **Base & Canvas**:
-  - `--col-topo-bg: #010205` (fill dasar canvas kontur isobar)
-  - `--col-bg: #030711` (background utama dokumen)
-  - `--col-page: #07080c` (kanvas halaman)
-  - `--col-bg2: #07071a` (background sekunder)
-  - `--col-preloader: #02050b` (overlay preloader)
-  - `--col-footer: rgba(4, 6, 16, 0.92)` (`#040610` footer)
-- **Surfaces**:
-  - `--col-surface: #0d121d`, `--col-surface-solid: #0d121d` (kartu utama / project / tech)
-  - `--col-surface-deep: #070a11` (ujung gelap gradasi neutral kartu & panel komentar)
-  - `--col-surface-elevated: #121b2c` (ujung terang kartu experience, spotify, panel kontak)
-  - `--col-surface-panel: #0c1320` (ujung gelap kartu experience & panel kontak)
-  - `--col-surface-subtle: #080c18` (input fokus, embed wrap, item sekunder)
-  - `--col-surface-nav: rgba(10, 14, 26, 0.72)` (floating navbar frosted capsule)
-  - `--col-surface-tabbar: rgba(10, 15, 32, 0.86)` (portfolio tab bar)
-  - `--col-surface-input: rgba(255, 255, 255, 0.045)` (field input & item komentar)
-  - `--col-surface-ghost: rgba(255, 255, 255, 0.05)` (tombol sekunder & social tile)
-- **Accents**:
-  - `--col-blue-btn: #1d4ed8` (primary CTA rest)
-  - `--col-blue: #2c67ed` (primary accent / CTA hover / active tab)
-  - `--col-blue-accent: #3478ff` (sapaan About & judul panel Contact)
-  - `--col-blue-light: #3c84f6`
-  - `--col-blue-soft: #60a5fa` (judul kolom footer)
-  - `--col-blue-ice: #93c5fd` (teks typewriter, periode experience, ikon sosmed hero)
-  - `--col-sky: #38bdf8`, `--col-indigo: #818cf8`, `--col-teal: #10b981`, `--col-pink: #ec4899`
+  - `--col-topo-bg: #111110` (fill dasar canvas kontur isobar)
+  - `--col-bg: #111110` (background utama dokumen)
+  - `--col-page: #111110` (kanvas halaman)
+  - `--col-bg2: #141413` (background sekunder)
+  - `--col-preloader: #111110` (overlay preloader)
+  - `--col-footer: #111110` (footer)
+- **Surfaces (matte warm charcoal)**:
+  - `--col-surface: #1A1A18`, `--col-surface-solid: #1A1A18` (kartu utama / project / tech / panel kontak)
+  - `--col-surface-hover: #20201D`, `--col-surface-elevated: #20201D` (state hover permukaan & kartu)
+  - `--col-surface-deep: #141413`, `--col-surface-subtle: #141413` (field input, item komentar, embed wrap, area dalam)
+  - `--col-surface-panel: #1A1A18`, `--col-surface-strong: #22221F`, `--col-surface-soft: #1D1D1B`
+  - `--col-surface-nav: rgba(20, 20, 19, 0.84)` (floating navbar frosted capsule)
+  - `--col-surface-nav-liquid: rgba(17, 17, 16, 0.48)` (liquid glass tint)
+  - `--col-surface-tabbar: #1A1A18` (portfolio tab bar)
+  - `--col-surface-input: #141413` (input & textarea)
+  - `--col-surface-ghost: #1A1A18` (permukaan sekunder)
+- **Chips / Pills**:
+  - `--col-chip-bg: #22221F`
+  - `--col-chip-border: #30302C`
+  - `--col-chip-text: #D4D2CA`
+- **Accents (monokrom editorial + status emerald terbatas)**:
+  - `--col-accent: #F4F3EF` (primary CTA & active tab indicator)
+  - `--col-accent-hover: #E5E3DC` (hover primary CTA)
+  - `--col-accent-ink: #111110` (teks di atas tombol primary / tab aktif)
+  - `--col-status: #34D399` (emerald kalem khusus indikator status / prompt terminal / feedback sukses / state copied)
+  - `--col-danger: #F87171` (error / muted audio icon)
+  - `--col-like: #E87990` (tombol like komentar)
+  - `--col-blue: var(--col-accent)` *(legacy alias untuk kompatibilitas `scripts/lint.mjs`)*
 - **Text**:
-  - `--col-white: #f0f0ff`, `--col-text: #f1f5f9`
-  - `--col-muted: #b8bfd3` (paragraf About & body sekunder)
-  - `--col-subtle: #94a3b8` (deskripsi hero, label halus, nav inactive)
-  - `--col-faint: #64748b` (copyright footer)
+  - `--col-white: #F4F3EF`, `--col-text: #F4F3EF` (teks utama editorial off-white)
+  - `--col-muted: #A8A69F` (teks sekunder, paragraf About/Hero, sapaan, typewriter, label navigasi)
+  - `--col-meta: #8E8E88` (periode/status monospace experience, tahun kartu, metadata komentar & tech category)
+  - `--col-subtle: #787670`, `--col-faint: #787670` (placeholder & copyright footer)
 - **Borders & Shadows**:
-  - `--col-border: rgba(255, 255, 255, 0.08)` (`#ffffff14`)
-  - `--col-border-card: rgba(255, 255, 255, 0.10)` (`#ffffff1a`)
-  - `--col-border-strong: rgba(255, 255, 255, 0.14)`
-  - `--col-border-hover: rgba(59, 130, 246, 0.45)`
-  - `--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.32)`
-  - `--shadow-inset-top: inset 0 1px rgba(255, 255, 255, 0.08)`
+  - `--col-border: #232320` (pemisah hairline antar section)
+  - `--col-border-card: #2A2A27` (hairline border kartu & input)
+  - `--col-border-strong: #33332F` (border tombol sekunder, modal, navbar)
+  - `--col-border-hover: #3A3A35` (border hover kartu & tombol)
+  - `--col-border-focus: #F4F3EF` (border fokus input & outline aksesibilitas)
+  - `--shadow-card: none`, `--shadow-inset-top: none` (tanpa glow berwarna atau colored `box-shadow`)
 - **Contour Lines**:
-  - `--col-topo-line: #47435c` (desktop `>767px`)
-  - `--col-topo-line-mobile: #615d71` (mobile `<=767px`)
-- **Text Selection**: `rgba(44, 103, 237, 0.4)` (`#2c67ed66`)
+  - `--col-topo-line: #232320` (desktop `>767px`)
+  - `--col-topo-line-mobile: #282824` (mobile `<=767px`)
+- **Text Selection**: `#F4F3EF` background dengan teks `#111110`
 
 ## 2. Typography & Scale
 Referensi memakai `Inter` (300–700), `Space Grotesk` (500–700), `JetBrains Mono` (400–700), dan `Verdana` pada `.section-display-title`. Proyek ini tetap memakai:
@@ -56,7 +60,7 @@ Referensi memakai `Inter` (300–700), `Space Grotesk` (500–700), `JetBrains M
 
 Skala:
 - **Hero H1 (`.hero-title`)**: `clamp(2.85rem, 5.6vw, 4.85rem)`, weight `600`, line-height `1.04`, letter-spacing `-0.03em`
-- **Hero Typewriter (`.hero-typewriter`)**: `clamp(1.15rem, 2vw, 1.45rem)`, weight `500`, color `--col-blue-ice`
+- **Hero Typewriter (`.hero-typewriter`)**: `clamp(1.15rem, 2vw, 1.45rem)`, weight `500`, color `--col-muted`
 - **Section Heading (`.section-display-title`)**: `clamp(2.4rem, 4.6vw, 3.85rem)`, weight `600`, line-height `1.06`, letter-spacing `-0.025em`
 - **About Name Stack (`.about-name-stack`)**: `clamp(2.6rem, 4.3vw, 4.15rem)`, weight `600`, line-height `0.98`, letter-spacing `-0.035em`
 - **Body**: `clamp(1rem, 1.35vw, 1.125rem)` (hero), `clamp(1rem, 1.15vw, 1.08rem)` (about), line-height `1.72`
@@ -77,13 +81,13 @@ Referensi `alfari.my.id` merender garis kontur isobar secara prosedural (bukan S
   - `valueNoise3d(x * 0.0032 + z * 0.04, y * 0.0032 - z * 0.025, z) * 0.72`
   - `+ valueNoise3d(x * 0.0068 - z * 0.03, y * 0.0068 + 40, z * 1.45 + 17) * 0.28`
 - **Hierarki garis (`16` divisi, level `1..15`)**:
-  - Major (`level % 5 === 0`): `globalAlpha: 0.30`, `lineWidth: 1`
-  - Minor: `globalAlpha: 0.18`, `lineWidth: 0.7`
-  - `lineCap: 'round'`, warna stroke `#47435c` (desktop) / `#615d71` (mobile), canvas fill `#010205`.
+  - Major (`level % 5 === 0`): `globalAlpha: 0.48`, `lineWidth: 1`
+  - Minor: `globalAlpha: 0.28`, `lineWidth: 0.7`
+  - `lineCap: 'round'`, warna stroke `#232320` (desktop) / `#282824` (mobile), canvas fill `#111110`.
 - **Performa & aksesibilitas**: Morphing halus frame-rate-independent (`Z_SPEED = 0.12`, delta dihitung dari `lastDrawTs` dengan throttle ~30fps / `32ms`), scroll parallax vertikal halus (`0.18x`) pada desktop (`>767px`) via `computeTopoParallaxOffset`, berhenti saat tab tersembunyi, dan frame statis tunggal tanpa parallax saat `prefers-reduced-motion: reduce` atau mobile (`<=767px`).
 
 ## 5. Visual Surface & `unslop-ui` Restraint
-- **Optical Liquid Glass Chrome (`LiquidGlass.tsx`)**: Khusus floating `Navbar` pill (desktop & mobile bar), memakai peta refraksi SDF kapsul + SVG `backdrop-filter: url(#...)` dengan dispersi kromatik RGB (`feDisplacementMap` + `feColorMatrix` + `feBlend mode="screen"`) di browser Chromium dan rim specular netral. Firefox/Safari serta dropdown menu mobile (`variant="panel"`) otomatis memakai fallback frosted (`backdrop-filter: blur(16px) saturate(1.35)`). Backdrop lightbox tetap memakai `blur(6px)`. Kartu menggunakan tone shift neutral satu hue gelap (`#121b2c` -> `#0c1320` atau `#0d121d` -> `#070a11`) dengan border `1px` dan `inset 0 1px` hairline atas.
+- **Optical Liquid Glass Chrome (`LiquidGlass.tsx`)**: Khusus floating `Navbar` pill (desktop & mobile bar), memakai peta refraksi SDF kapsul + SVG `backdrop-filter: url(#...)` dengan dispersi kromatik RGB (`feDisplacementMap` + `feColorMatrix` + `feBlend mode="screen"`) di browser Chromium dan rim specular netral warm charcoal. Firefox/Safari serta dropdown menu mobile (`variant="panel"`) otomatis memakai fallback frosted (`backdrop-filter: blur(16px) saturate(1.35)`). Backdrop lightbox tetap memakai `blur(6px)`. Kartu menggunakan fill matte datar `--col-surface` (`#1A1A18`) dengan hover `--col-surface-hover` (`#20201D`) dan hairline border `1px solid #2A2A27` (hover `#3A3A35`), tanpa gradient biru tua, colored `box-shadow`, atau `text-shadow`.
 - **Yang sengaja dihilangkan dari referensi (`unslop-ui`)**:
   - Multi-hue gradient text (`bg-clip-text`) pada H1 & nama About (U17).
   - Colored `box-shadow` glow pada tombol, active tab, dan input fokus (U17).

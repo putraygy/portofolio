@@ -74,7 +74,7 @@ function createStudioEnvironment(renderer: THREE.WebGLRenderer): {
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#090d16');
+  envScene.background = new THREE.Color('#141413');
 
   const panelGeo = new THREE.PlaneGeometry(1, 1);
   const panels: {
@@ -85,13 +85,13 @@ function createStudioEnvironment(renderer: THREE.WebGLRenderer): {
     intensity: number;
   }[] = [
     { pos: [-5, 6, 8], lookAt: [0, 0, 0], scale: [9, 5, 1], color: '#ffffff', intensity: 3.2 },
-    { pos: [6, 3, 7], lookAt: [0, 0, 0], scale: [6, 4, 1], color: '#dbeafe', intensity: 1.9 },
-    { pos: [0, 9, 2], lookAt: [0, 0, 0], scale: [10, 4, 1], color: '#f8fafc', intensity: 2.3 },
-    { pos: [-8, -1, 3], lookAt: [0, 0, 0], scale: [5, 7, 1], color: '#bfdbfe', intensity: 1.3 },
-    { pos: [8, -2, 2], lookAt: [0, 0, 0], scale: [5, 7, 1], color: '#e2e8f0', intensity: 1.0 },
-    { pos: [0, -7, 5], lookAt: [0, 0, 0], scale: [9, 3, 1], color: '#94a3b8', intensity: 0.7 },
-    { pos: [-4, 4, -8], lookAt: [0, 0, 0], scale: [8, 6, 1], color: '#f1f5f9', intensity: 2.1 },
-    { pos: [5, -3, -7], lookAt: [0, 0, 0], scale: [7, 5, 1], color: '#cbd5e1', intensity: 1.2 },
+    { pos: [6, 3, 7], lookAt: [0, 0, 0], scale: [6, 4, 1], color: '#f5f3ee', intensity: 1.9 },
+    { pos: [0, 9, 2], lookAt: [0, 0, 0], scale: [10, 4, 1], color: '#faf9f5', intensity: 2.3 },
+    { pos: [-8, -1, 3], lookAt: [0, 0, 0], scale: [5, 7, 1], color: '#e7e5df', intensity: 1.3 },
+    { pos: [8, -2, 2], lookAt: [0, 0, 0], scale: [5, 7, 1], color: '#e5e3dc', intensity: 1.0 },
+    { pos: [0, -7, 5], lookAt: [0, 0, 0], scale: [9, 3, 1], color: '#a8a69f', intensity: 0.7 },
+    { pos: [-4, 4, -8], lookAt: [0, 0, 0], scale: [8, 6, 1], color: '#f4f3ef', intensity: 2.1 },
+    { pos: [5, -3, -7], lookAt: [0, 0, 0], scale: [7, 5, 1], color: '#d4d2ca', intensity: 1.2 },
   ];
 
   const mats: THREE.MeshBasicMaterial[] = [];

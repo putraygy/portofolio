@@ -31,9 +31,9 @@ export function TopographicBg() {
     if (!ctx) return;
 
     const styles = window.getComputedStyle(document.documentElement);
-    const bgColor = styles.getPropertyValue('--col-topo-bg').trim() || '#010205';
-    const desktopStroke = styles.getPropertyValue('--col-topo-line').trim() || '#47435c';
-    const mobileStroke = styles.getPropertyValue('--col-topo-line-mobile').trim() || '#615d71';
+    const bgColor = styles.getPropertyValue('--col-topo-bg').trim() || '#111110';
+    const desktopStroke = styles.getPropertyValue('--col-topo-line').trim() || '#232320';
+    const mobileStroke = styles.getPropertyValue('--col-topo-line-mobile').trim() || '#282824';
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
@@ -112,7 +112,7 @@ export function TopographicBg() {
       for (let level = 1; level < DIVISIONS; level++) {
         const threshold = level / DIVISIONS;
         const isMajor = level % 5 === 0;
-        ctx.globalAlpha = isMajor ? 0.3 : 0.18;
+        ctx.globalAlpha = isMajor ? 0.48 : 0.28;
         ctx.lineWidth = isMajor ? 1 : 0.7;
         ctx.beginPath();
 

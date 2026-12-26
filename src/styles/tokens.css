@@ -1,54 +1,60 @@
 :root {
-  /* Core palette (audited from https://www.alfari.my.id/) */
-  --col-topo-bg: #010205;
-  --col-topo-line: #47435c;
-  --col-topo-line-mobile: #615d71;
+  /* Core palette (Warm Charcoal & Editorial) */
+  --col-topo-bg: #111110;
+  --col-topo-line: #232320;
+  --col-topo-line-mobile: #282824;
 
-  --col-bg: #030711;
-  --col-page: #07080c;
-  --col-bg2: #07071a;
-  --col-preloader: #02050b;
-  --col-footer: rgba(4, 6, 16, 0.92);
+  --col-bg: #111110;
+  --col-page: #111110;
+  --col-bg2: #141413;
+  --col-preloader: #111110;
+  --col-footer: #111110;
 
-  /* Surfaces (single-hue dark slate depth) */
-  --col-surface: #0d121d;
-  --col-surface-solid: #0d121d;
-  --col-surface-deep: #070a11;
-  --col-surface-elevated: #121b2c;
-  --col-surface-panel: #0c1320;
-  --col-surface-subtle: #080c18;
-  --col-surface-strong: #121b2c;
-  --col-surface-soft: #0e1628;
-  --col-surface-nav: rgba(10, 14, 26, 0.72);
-  --col-surface-nav-liquid: rgba(6, 9, 16, 0.34);
-  --col-surface-tabbar: rgba(10, 15, 32, 0.86);
-  --col-surface-input: rgba(255, 255, 255, 0.045);
-  --col-surface-ghost: rgba(255, 255, 255, 0.05);
+  /* Surfaces (matte warm charcoal) */
+  --col-surface: #1A1A18;
+  --col-surface-solid: #1A1A18;
+  --col-surface-hover: #20201D;
+  --col-surface-deep: #141413;
+  --col-surface-elevated: #20201D;
+  --col-surface-panel: #1A1A18;
+  --col-surface-subtle: #141413;
+  --col-surface-strong: #22221F;
+  --col-surface-soft: #1D1D1B;
+  --col-surface-nav: rgba(20, 20, 19, 0.84);
+  --col-surface-nav-liquid: rgba(17, 17, 16, 0.48);
+  --col-surface-tabbar: #1A1A18;
+  --col-surface-input: #141413;
+  --col-surface-ghost: #1A1A18;
 
-  /* Accents */
-  --col-blue-btn: #1d4ed8;
-  --col-blue: #2c67ed;
-  --col-blue-accent: #3478ff;
-  --col-blue-light: #3c84f6;
-  --col-blue-soft: #60a5fa;
-  --col-blue-ice: #93c5fd;
-  --col-sky: #38bdf8;
-  --col-indigo: #818cf8;
-  --col-teal: #10b981;
-  --col-pink: #ec4899;
+  /* Chips / Pills */
+  --col-chip-bg: #22221F;
+  --col-chip-border: #30302C;
+  --col-chip-text: #D4D2CA;
+
+  /* Accents (editorial monochrome + restrained status emerald) */
+  --col-accent: #F4F3EF;
+  --col-accent-hover: #E5E3DC;
+  --col-accent-ink: #111110;
+  --col-status: #34D399;
+  --col-danger: #F87171;
+  --col-like: #E87990;
+  /* Legacy alias required by scripts/lint.mjs */
+  --col-blue: var(--col-accent);
 
   /* Text */
-  --col-white: #f0f0ff;
-  --col-text: #f1f5f9;
-  --col-muted: #b8bfd3;
-  --col-subtle: #94a3b8;
-  --col-faint: #64748b;
+  --col-white: #F4F3EF;
+  --col-text: #F4F3EF;
+  --col-muted: #A8A69F;
+  --col-meta: #8E8E88;
+  --col-subtle: #787670;
+  --col-faint: #787670;
 
   /* Borders */
-  --col-border: rgba(255, 255, 255, 0.08);
-  --col-border-card: rgba(255, 255, 255, 0.1);
-  --col-border-strong: rgba(255, 255, 255, 0.14);
-  --col-border-hover: rgba(59, 130, 246, 0.45);
+  --col-border: #232320;
+  --col-border-card: #2A2A27;
+  --col-border-strong: #33332F;
+  --col-border-hover: #3A3A35;
+  --col-border-focus: #F4F3EF;
 
   /* Typography */
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
@@ -96,7 +102,7 @@
   --ease-folder: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-curtain: cubic-bezier(0.83, 0, 0.17, 1);
 
-  /* Shadows */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-inset-top: inset 0 1px rgba(255, 255, 255, 0.08);
+  /* Shadows (flat matte surfaces) */
+  --shadow-card: none;
+  --shadow-inset-top: none;
 }
